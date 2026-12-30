@@ -121,12 +121,12 @@ export const views: { src: ImageMetadata; place: string; alt: string; fog: numbe
   {
     src: lighthouse,
     place: 'Point Reyes Lighthouse.',
-    alt: 'The Point Reyes lighthouse on its cliff with fog behind it',
-    fog: 0.55,
+    alt: 'The Point Reyes lighthouse on its cliff above a sea of fog',
+    fog: 0.3,
     low: 0.8,
     pos: '50% 55%',
     by: 'Emily Mathews',
     license: 'CC BY 2.0',
-    page: "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_(22646510812).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_(22634080696).jpg",
   },
 ];

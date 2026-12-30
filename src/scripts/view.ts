@@ -9,6 +9,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FONT = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
 const GLYPHS = ' .\'`,-_:;"^~!|/\\()<>+=*irclvxzsoeanuJLTYIf17tjCUVXZOQ0#%&8BMW@';
 const LEVELS = 9;
+/** The views stay dark in light mode; a forest drawn in dark ink on pale paper turns to mud. */
+const PAPER = '#15130f';
 
 let shapes: Float32Array[] | null = null;
 const memo = new Map<number, string>();
@@ -73,7 +75,6 @@ export function view(host: HTMLElement) {
   canvas.setAttribute('aria-hidden', 'true');
   let cols = 0, rows = 0, cw = 0, ch = 0, lum = new Float32Array(0), tint: string[] = [], last: string[] = [], shown = 0;
   let px = -1, py = -1, reach = 0, want = 0, seen = true, before = 0, clock = Math.random() * 60;
-  const light = () => document.documentElement.classList.contains('light');
 
   function sample() {
     const W = host.clientWidth, H = host.clientHeight;
@@ -104,7 +105,7 @@ export function view(host: HTMLElement) {
     const s = [...lum].sort((a, b) => a - b), a = s[floor(n * 0.03)], b = s[floor(n * 0.985)];
     for (let i = 0; i < n; i++) lum[i] = max(0, min(1, (lum[i] - a) / (b - a || 1)));
     /* expose for the middle tone, so a bright sky isn't a wall of one letter */
-    const mid = max(0.02, min(0.98, (s[floor(n / 2)] - a) / (b - a || 1))), e = max(0.7, min(2.3, Math.log(light() ? 0.6 : 0.36) / Math.log(mid)));
+    const mid = max(0.02, min(0.98, (s[floor(n / 2)] - a) / (b - a || 1))), e = max(0.7, min(2.3, Math.log(0.36) / Math.log(mid)));
     for (let i = 0; i < n; i++) lum[i] = lum[i] ** e * 0.92;
     /* lift local contrast so bark and needles read */
     const blur = lum.slice(), r = 5;
@@ -119,15 +120,14 @@ export function view(host: HTMLElement) {
         blur[y * w + x] = t / m;
       }
     for (let i = 0; i < n; i++) lum[i] = max(0, min(1, lum[i] + (lum[i] - blur[i]) * 0.9));
-    const day = light();
     tint = [];
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < cols; x++) {
         const p = ((y * 3 + 1) * w + x * 2) * 4;
         let R = d[p], G = d[p + 1], B = d[p + 2];
-        const L = max(12, R * 0.3 + G * 0.59 + B * 0.11), to = day ? 30 + L * 0.42 : 70 + L * 0.68, mix = 0.62;
+        const L = max(12, R * 0.3 + G * 0.59 + B * 0.11), to = 70 + L * 0.68, mix = 0.62;
         const q = (v: number) => round(max(0, min(255, (to + (v - L) * mix * (to / L > 2.2 ? 2.2 : to / L)) )) / 10) * 10;
-        tint.push(`rgb(${q(R)},${q(G + (day ? 0 : 1))},${q(B - (day ? 6 : 4))})`);
+        tint.push(`rgb(${q(R)},${q(G + 1)},${q(B - 4)})`);
       }
     last = Array(cols * rows).fill('');
     g.clearRect(0, 0, W, H);
@@ -137,7 +137,7 @@ export function view(host: HTMLElement) {
   function paint(all = false) {
     if (!cols) return;
     const fog = +host.dataset.fog!, low = +host.dataset.low!;
-    const day = light(), w = cols * 2, v = [0, 0, 0, 0, 0, 0], bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    const w = cols * 2, v = [0, 0, 0, 0, 0, 0];
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x, X = (x + 0.5) * cw, Y = (y + 0.5) * ch;
@@ -153,7 +153,6 @@ export function view(host: HTMLElement) {
           for (let k = 0; k < 6; k++) {
             let l = lum[(y * 3 + floor(k / 2)) * w + x * 2 + (k % 2)];
             l += (0.78 - l) * f;
-            if (day) l = 1 - l;
             v[k] = round(max(0, min(1, l + (hash(x + k * 7, y) - 0.5) * 0.09)) * (LEVELS - 1));
           }
           c = match(v);
@@ -163,7 +162,7 @@ export function view(host: HTMLElement) {
         last[i] = id;
         if (id === 'open') g.clearRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
         else {
-          g.fillStyle = bg;
+          g.fillStyle = PAPER;
           g.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
           if (c !== ' ') {
             g.fillStyle = tint[i];
@@ -201,7 +200,6 @@ export function view(host: HTMLElement) {
     sample();
     new ResizeObserver(sample).observe(host);
     new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(host);
-    addEventListener('lights', sample);
     img.addEventListener('load', sample);
     requestAnimationFrame(tick);
   };

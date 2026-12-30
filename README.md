@@ -14,6 +14,16 @@ npm run build    # Production build
 npm run preview  # Preview production build
 ```
 
+## Adding things
+
+- **A note:** add a markdown file to `src/content/garden/`. Tag it `patch-notes` to mark it as one.
+- **A project:** add a markdown file to `src/content/projects/`. `command` is its name in the prompt, `shape` is its ASCII object, and `photos` lists names from `src/data/photos.ts`. A `>` quote becomes a margin note.
+- **A puzzle attempt:** copy `src/content/puzzles/example.md` and set `draft: false`. New months go in `src/data/puzzles.ts`.
+- **A photo:** put it in `src/assets/shop/` and add it to `src/data/photos.ts`.
+- **An ASCII object:** add a distance function to `O` in `src/scripts/ascii.ts`, then list it in `src/scripts/objects.ts` to have it carved on the home page.
+
+The site before the 2026 redesign is tagged `site-v1`.
+
 ## Deployment
 
 Pushes to `main` automatically deploy via GitHub Actions.

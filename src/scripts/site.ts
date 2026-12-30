@@ -70,6 +70,25 @@ label();
 button.onclick = () => lights();
 if (isLight()) $$('.th').forEach((e) => paint(e));
 
+/* hidden themes: the colours are in styles/themes.css, and only "ls -a" gives them away */
+const THEMES = ['gruvbox', 'everforest', 'rosepine', 'catppuccin', 'nord', 'dracula'];
+function theme(name: string) {
+  const root = document.documentElement;
+  if (['off', 'none', 'default', 'reset'].includes(name)) {
+    delete root.dataset.theme;
+    store('br-theme', '');
+    label();
+    return 'theme: back to normal';
+  }
+  /* the start of a name is enough: nobody can spell catppuccin */
+  const pick = name && THEMES.find((t) => t.startsWith(name));
+  if (!pick) return `${THEMES.join(', ')}\ntheme nord   to try one\ntheme off    to go back`;
+  root.dataset.theme = pick;
+  store('br-theme', pick);
+  label();
+  return `theme: ${pick}`;
+}
+
 /* photo layouts */
 const OPT = { layout: ['justified', 'masonry', 'grid', 'contained'], spacing: ['balanced', 'compact', 'spacious'] };
 type Key = keyof typeof OPT;
@@ -160,6 +179,9 @@ const SAY: Record<string, () => string> = {
 };
 function run(words: string[]): string | void {
   const [c, d = ''] = words;
+  if (c === 'theme' || c === 'themes') return theme(words.slice(1).join(''));
+  if (d === 'themes' && ['ls', 'cd', 'cat', 'open'].includes(c)) return theme('');
+  if (c === 'ls' && ['a', 'la', 'al'].includes(d)) return `.themes/  ${SAY.ls()}`;
   if (['cd', 'open', 'cat'].includes(c)) {
     const to = Object.hasOwn(PAGES, d) ? PAGES[d] : projects.find((p) => p.name === d)?.url;
     if (to) return go(to);

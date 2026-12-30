@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import '../styles/themes.css';
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 import { topics } from '../data/projects';
@@ -46,6 +47,8 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
     <script is:inline>
       try {
         if (localStorage.getItem('br-lights') === 'on') document.documentElement.classList.add('light');
+        const theme = localStorage.getItem('br-theme');
+        if (theme) document.documentElement.dataset.theme = theme;
       } catch (_) {}
     </script>
   </head>

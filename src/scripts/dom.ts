@@ -3,6 +3,8 @@ import { thumb } from './ascii';
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
 export const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** A finger, not a mouse: no hover and usually no keyboard. */
+export const touch = matchMedia('(hover: none)').matches;
 export const isLight = () => document.documentElement.classList.contains('light');
 
 export function store(key: string, value?: string): string | null {

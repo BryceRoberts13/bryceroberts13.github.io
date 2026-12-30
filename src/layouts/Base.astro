@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css';
 import '../styles/themes.css';
+import '../styles/phone.css';
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 import { topics } from '../data/projects';
@@ -33,6 +34,7 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15130f" />
     <title>{full}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={full} />

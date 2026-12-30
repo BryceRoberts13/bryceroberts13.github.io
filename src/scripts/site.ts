@@ -1,5 +1,5 @@
 /** Everything shared by all pages: spinning objects, link previews, lights, photo layouts and the prompt. */
-import { $, $$, carving, isLight, paint, projects, still, store, type Project } from './dom';
+import { $, $$, carving, isLight, paint, projects, still, store, touch, type Project } from './dom';
 import { hero } from './objects';
 
 /* objects: rows spin on hover, page headers spin all the time */
@@ -50,15 +50,20 @@ const hide = () => {
 $$<HTMLAnchorElement>('main a[href^="/projects/"]').forEach((a) => {
   const p = projects.find((p) => p.url === a.getAttribute('href')?.replace(/\/$/, ''));
   if (!p || a.closest('.row, .more, #cap')) return;
-  a.addEventListener('mouseenter', () => preview(a, p));
-  a.addEventListener('focus', () => preview(a, p));
+  /* on touch screens a preview would cover the page the tap is opening */
+  if (!touch) a.addEventListener('mouseenter', () => preview(a, p));
+  a.addEventListener('focus', () => a.matches(':focus-visible') && preview(a, p));
   a.addEventListener('mouseleave', hide);
   a.addEventListener('blur', hide);
 });
 
 /* lights */
 const button = $('#theme')!;
-const label = () => (button.textContent = isLight() ? 'lights off' : 'lights on');
+const label = () => {
+  button.textContent = isLight() ? 'lights off' : 'lights on';
+  /* colours the browser's own bars on phones */
+  $<HTMLMetaElement>('meta[name=theme-color]')!.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+};
 function lights(on = !isLight()) {
   document.documentElement.classList.toggle('light', on);
   store('br-lights', on ? 'on' : 'off');
@@ -151,6 +156,8 @@ addEventListener('resize', () => $$('[data-gal]').forEach((h) => +h.dataset.w! !
 const PAGES: Record<string, string> = { home: '/', projects: '/projects', garden: '/garden', puzzles: '/puzzles', resume: '/resume' };
 const go = (url: string) => void (location.href = url);
 const near = (e: HTMLElement) => {
+  /* put the on-screen keyboard away so the result is visible */
+  if (touch) (document.activeElement as HTMLElement | null)?.blur();
   const r = e.getBoundingClientRect();
   if (r.top < 0 || r.top > innerHeight - 160) e.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
 };
@@ -212,7 +219,11 @@ document.addEventListener('submit', (e) => {
   const input = form.querySelector('input')!;
   const words = input.value.toLowerCase().split(/[\s=]+/).map((w) => w.replace(/\W/g, '')).filter(Boolean);
   input.value = '';
-  if (words.length) form.nextElementSibling!.textContent = run(words) ?? '';
+  if (!words.length) return;
+  const out = form.nextElementSibling!, text = run(words) ?? '';
+  out.textContent = text;
+  /* tables of commands shrink to fit a phone instead of wrapping */
+  out.classList.toggle('long', text.split('\n').some((l) => l.length > 38) && text.includes('\n'));
 });
 addEventListener('keydown', (e) => {
   if (e.key !== '/' || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test((e.target as Element).tagName)) return;
@@ -222,4 +233,5 @@ addEventListener('keydown', (e) => {
   if (input) input.focus();
   else go('/#cmd');
 });
+if (touch) $('#cmd')?.setAttribute('placeholder', 'type help');
 if (location.hash === '#cmd') $('#cmd')?.focus();

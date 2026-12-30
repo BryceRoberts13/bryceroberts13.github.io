@@ -1,7 +1,7 @@
 /** Picks a view of Marin for this visit and wires up its buttons. */
 import { view } from './view';
 
-type V = { src: string; alt: string; place: string; by: string; license: string; page: string; fog: number; low: number; pos: string };
+type V = { src: string; alt: string; place: string; by?: string; license?: string; page?: string; fog: number; low: number; pos: string };
 const list: V[] = JSON.parse(document.querySelector('.views')!.textContent!);
 const host = document.querySelector<HTMLElement>('.view')!;
 const next = document.querySelector<HTMLButtonElement>('[data-view=next]');
@@ -25,11 +25,14 @@ function show(i: number) {
   host.style.setProperty('--pos', v.pos);
   img.alt = v.alt;
   img.src = v.src;
-  const p = document.querySelector('.credit')!, b = document.createElement('b'), a = document.createElement('a');
+  const p = document.querySelector('.credit')!, b = document.createElement('b');
   b.textContent = v.place;
-  a.textContent = v.by;
-  a.href = v.page;
-  p.replaceChildren(b, ' Photo: ', a, `, ${v.license}`);
+  if (v.by) {
+    const a = document.createElement('a');
+    a.textContent = v.by;
+    a.href = v.page!;
+    p.replaceChildren(b, ' Photo: ', a, `, ${v.license}`);
+  } else p.replaceChildren(b, ' My photo.');
   try {
     if (next) localStorage.setItem(KEY, String((n + 1) % list.length));
   } catch {}

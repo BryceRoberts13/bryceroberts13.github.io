@@ -1,16 +1,17 @@
 /* Hidden themes, picked by typing "theme" at the prompt. Names are listed in scripts/site.ts.
+   Catppuccin is the default, so its colours are in site.css. Walnut is what the site first wore.
    Each has a dark and a light side, so the lights still work. Some colours are nudged from the
    originals so all text stays readable, and the light sides are dimmed to match the site. */
+html[data-theme=walnut]{--bg:#15130f;--ink:#efe8d9;--soft:#a79d89;--line:#38332a;--lift:#1f1c16;--wood:#dfb56b;--leather:#d98a5f;--code:#98be8d;--film:#8fb0d1}
+html.light[data-theme=walnut]{--bg:#dfd5c1;--ink:#211b12;--soft:#5b503e;--line:#bbae94;--lift:#d4c9b2;--wood:#704808;--leather:#8a3a1a;--code:#305a26;--film:#2b4f74}
 html[data-theme=gruvbox]{--bg:#282828;--lift:#3c3836;--line:#504945;--ink:#ebdbb2;--soft:#afa18e;--wood:#fabd2f;--leather:#fe8019;--code:#b8bb26;--film:#8aaa9e}
 html.light[data-theme=gruvbox]{--bg:#e6d7ae;--lift:#dbcca6;--line:#c1b493;--ink:#3c3836;--soft:#5e554d;--wood:#764d0d;--leather:#9b3303;--code:#5d590b;--film:#065e6f}
 html[data-theme=everforest]{--bg:#2d353b;--lift:#343f44;--line:#475258;--ink:#dacfb8;--soft:#9faba2;--wood:#dbbc7f;--leather:#e69875;--code:#a7c080;--film:#7fbbb3}
 html.light[data-theme=everforest]{--bg:#dcd8c3;--lift:#d1cdb9;--line:#b9b5a4;--ink:#343c41;--soft:#50594f;--wood:#705100;--leather:#864415;--code:#505b01;--film:#245b79}
 html[data-theme=rosepine]{--bg:#191724;--lift:#26233a;--line:#403d52;--ink:#e0def4;--soft:#908caa;--wood:#f6c177;--leather:#eb6f92;--code:#9ccfd8;--film:#c4a7e7}
 html.light[data-theme=rosepine]{--bg:#dfd7d0;--lift:#d4ccc5;--line:#bcb5ae;--ink:#3b3852;--soft:#58556a;--wood:#764f1a;--leather:#804657;--code:#365d64;--film:#605171}
-html[data-theme=catppuccin]{--bg:#1e1e2e;--lift:#313244;--line:#45475a;--ink:#cdd6f4;--soft:#a6adc8;--wood:#f9e2af;--leather:#fab387;--code:#a6e3a1;--film:#89b4fa}
-html.light[data-theme=catppuccin]{--bg:#d4d8e0;--lift:#cacdd5;--line:#b2b6bc;--ink:#383a4e;--soft:#535566;--wood:#7a4d10;--leather:#933a06;--code:#27631a;--film:#174ebc}
 html[data-theme=nord]{--bg:#2e3440;--lift:#3b4252;--line:#4c566a;--ink:#eceff4;--soft:#aeb7c6;--wood:#ebcb8b;--leather:#daa18f;--code:#a3be8c;--film:#88c0d0}
 html.light[data-theme=nord]{--bg:#d3d9e3;--lift:#c8ced8;--line:#b1b6bf;--ink:#2e3440;--soft:#4c566a;--wood:#63553a;--leather:#764d40;--code:#4d5a42;--film:#405875}
 html[data-theme=dracula]{--bg:#282a36;--lift:#343746;--line:#44475a;--ink:#f8f8f2;--soft:#96a1c2;--wood:#f1fa8c;--leather:#ffb86c;--code:#50fa7b;--film:#bd93f9}
 html.light[data-theme=dracula]{--bg:#dbd8ca;--lift:#d0cdc0;--line:#b8b5aa;--ink:#1f1f1f;--soft:#5c5740;--wood:#665510;--leather:#8b4211;--code:#126409;--film:#5a43b6}
-html[data-theme]:not(.light) .ants{--red:#f58a78}
+html[data-theme=walnut]:not(.light) .ants{--red:#ee6a55}

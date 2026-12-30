@@ -1,5 +1,6 @@
-html{--bg:#15130f;--ink:#efe8d9;--soft:#a79d89;--line:#38332a;--lift:#1f1c16;--wood:#dfb56b;--leather:#d98a5f;--code:#98be8d;--film:#8fb0d1;color-scheme:dark}
-html.light{--bg:#dfd5c1;--ink:#211b12;--soft:#5b503e;--line:#bbae94;--lift:#d4c9b2;--wood:#704808;--leather:#8a3a1a;--code:#305a26;--film:#2b4f74;color-scheme:light}
+/* Catppuccin Mocha. The original warm colours are the "walnut" theme in themes.css */
+html{--bg:#1e1e2e;--lift:#313244;--line:#45475a;--ink:#cdd6f4;--soft:#a6adc8;--wood:#f9e2af;--leather:#fab387;--code:#a6e3a1;--film:#89b4fa;color-scheme:dark}
+html.light{--bg:#d4d8e0;--lift:#cacdd5;--line:#b2b6bc;--ink:#383a4e;--soft:#535566;--wood:#7a4d10;--leather:#933a06;--code:#27631a;--film:#174ebc;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip}
 .m,pre,input,button,time{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
@@ -77,7 +78,7 @@ button:hover{border-color:var(--soft)}button[aria-pressed=true]{background:var(-
 .top .th{overflow:visible}
 .txt h2{font-size:31px;line-height:1.1;margin:26px 0 10px}.txt ol{padding-left:1.3em;margin:0 0 18px}.txt ol li{border:0;padding:3px 0}
 /* puzzles */
-.ants{--red:#ee6a55;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;align-items:center;margin:34px 0 20px}html.light .ants{--red:#b3261e}
+.ants{--red:#f58a78;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;align-items:center;margin:34px 0 20px}html.light .ants{--red:#b3261e}
 .ants h2{font-size:34px;line-height:1.1;margin-bottom:12px}.ants p{margin:0 0 14px}.ants b{font-weight:400;color:var(--red)}.ants .say2{min-height:3.2em;margin-top:14px}.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 #ring{position:relative}#ring pre{position:absolute;inset:0;font-size:inherit}#ring pre:first-child{position:relative;color:var(--soft)}.a2{color:var(--red)}
 .lk{display:flex;gap:18px;color:var(--soft)}.lk a:hover{color:var(--ink)}#months .lk{justify-content:flex-end;margin:0}

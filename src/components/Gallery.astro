@@ -19,7 +19,7 @@ const { name, photos } = Astro.props;
       const ratio = src.width / src.height;
       return (
         <figure data-r={ratio.toFixed(3)} style={`--r:${ratio.toFixed(3)}`}>
-          <Picture src={src} alt={`Photo: ${caption}`} formats={['webp']} widths={[400, 800, src.width]} sizes="(max-width: 820px) 90vw, 440px" loading="lazy" />
+          <Picture src={src} alt={`Photo: ${caption}`} formats={['webp']} widths={[400, 800, src.width]} sizes="(max-width: 820px) 90vw, (min-width: 1440px) 33vw, 440px" loading="lazy" />
           <figcaption>{caption}</figcaption>
         </figure>
       );

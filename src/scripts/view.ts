@@ -4,6 +4,8 @@
  * cables and ridgelines keep their edges. Fog drifts across, and the photo
  * underneath shows through around the pointer.
  */
+import { length } from './dom';
+
 const { floor, min, max, hypot, sin, round } = Math;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FONT = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
@@ -80,7 +82,7 @@ export function view(host: HTMLElement) {
     const W = host.clientWidth, H = host.clientHeight;
     if (!W || !H || !img.naturalWidth) return;
     const dpr = min(2, devicePixelRatio || 1);
-    ch = W < 560 ? 8 : 9;
+    ch = length(host, '--cell') || (W < 560 ? 8 : 9);
     cw = ch * 0.6;
     cols = Math.ceil(W / cw);
     rows = Math.ceil(H / ch);

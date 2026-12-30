@@ -5,7 +5,9 @@
  * time for the first frame and in the browser for the rest.
  */
 type Shape = (x: number, y: number, z: number) => number;
-const {abs,max,min,hypot,sin,cos,atan2,PI,floor,round}=Math;
+const {abs,max,min,sin,cos,atan2,PI,floor,round}=Math;
+/* Math.hypot guards against overflow and is several times slower */
+const hypot=(a: number,b: number,c=0)=>Math.sqrt(a*a+b*b+c*c);
 /* Shapes are distance functions. M says which colour layer a point belongs to. */
 let M=1;
 const box=(x,y,z,a,b,c,r=0)=>{const p=abs(x)-a+r,q=abs(y)-b+r,s=abs(z)-c+r;return hypot(max(p,0),max(q,0),max(s,0))+min(max(p,q,s),0)-r};

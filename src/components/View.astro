@@ -1,0 +1,27 @@
+---
+/** A Marin photograph drawn in text. Needs JavaScript for the text; without it you get the photo. */
+import { getImage } from 'astro:assets';
+import { views } from '../data/photos';
+interface Props {
+  strip?: boolean;
+  start?: number;
+}
+const { strip = false, start } = Astro.props;
+const list = await Promise.all(
+  views.map(async ({ src, ...rest }) => ({ ...rest, src: (await getImage({ src, width: 1280, format: 'webp', quality: 74 })).src })),
+);
+const first = list[start ?? 0];
+---
+
+<div class:list={['view', { strip }]} data-start={start} style={`--pos:${first.pos}`}>
+  <noscript><img src={first.src} alt={first.alt} /></noscript>
+</div>
+<div class="vbar m">
+  <p class="credit"><b>{first.place}</b> Photo: <a href={first.page}>{first.by}</a>, {first.license}</p>
+  {!strip && <button type="button" data-view="next">next view</button>}
+  <button type="button" data-view="photo" aria-pressed="false">show the photo</button>
+</div>
+<script type="application/json" class="views" set:html={JSON.stringify(list).replace(/</g, '\\u003c')} />
+<script>
+  import '../scripts/views';
+</script>

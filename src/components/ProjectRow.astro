@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Thumb from './Thumb.astro';
+import { month, topics } from '../data/projects';
+interface Props {
+  project: CollectionEntry<'projects'>;
+  small?: boolean;
+  /** Replaces the project's own description */
+  text?: string;
+}
+const { project, small = false, text } = Astro.props;
+const { title, description, date, topic, shape } = project.data;
+---
+
+<a class:list={['row', topic]} href={`/projects/${project.id}`} data-topic={topic} data-year={date.getUTCFullYear()}>
+  <Thumb shape={shape} cols={small ? 26 : 36} />
+  <div><h3>{title}</h3>{!small && <p>{text ?? description}</p>}</div>
+  <span class="m"><i>{topics[topic]}</i>{!small && month(date)}</span>
+</a>

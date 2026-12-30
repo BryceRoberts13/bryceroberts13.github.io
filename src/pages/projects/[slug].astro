@@ -1,211 +1,45 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import Thumb from '../../components/Thumb.astro';
+import { month, topics } from '../../data/projects';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((project) => ({
-    params: { slug: project.id },
-    props: { project },
-  }));
+  const all = (await getCollection('projects')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return all.map((project, i) => ({ params: { slug: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
 }
-
-const { project } = Astro.props;
+const { project, next } = Astro.props;
+const { title, description, date, topic, shape, command, photos, link, github } = project.data;
 const { Content } = await render(project);
-
-function youtubeIdFromUrl(url: string | undefined): string | null {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    const host = u.hostname.replace(/^www\./, '');
-    if (host === 'youtu.be') {
-      const id = u.pathname.replace(/^\//, '').split('/')[0];
-      return id || null;
-    }
-    if (host === 'youtube.com' || host === 'm.youtube.com') {
-      const v = u.searchParams.get('v');
-      if (v) return v;
-      const embed = u.pathname.match(/^\/embed\/([^/]+)/);
-      if (embed) return embed[1];
-      const shorts = u.pathname.match(/^\/shorts\/([^/]+)/);
-      if (shorts) return shorts[1];
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-const youtubeEmbedId = youtubeIdFromUrl(project.data.link);
-
-// Format date
-const formattedDate = new Date(project.data.date).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-});
+const video = link?.match(/youtube\.com\/watch\?v=([\w-]+)/)?.[1];
 ---
 
-<BaseLayout title={`${project.data.title} | Bryce Roberts`}>
-  <article class="project-post fade-in-up">
-    <a href="/projects" class="back-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Back to projects
-    </a>
-
-    <header class="post-header">
-      <h1>{project.data.title}</h1>
-      <div class="meta">
-        <time datetime={project.data.date.toISOString()}>{formattedDate}</time>
-
+<Base title={title} description={description} section="projects">
+  <article class={topic}>
+    <div class="top">
+      <div>
+        <p class="p m">{topics[topic]}, {month(date)}</p>
+        <h1>{title}</h1>
+        <p class="lead" style="margin:0">{description}</p>
       </div>
-      {(project.data.github || project.data.link) && (
-        <div class="external-links">
-          {project.data.github && <a href={project.data.github} target="_blank" rel="noopener noreferrer" class="glass-btn">GitHub</a>}
-          {project.data.link && <a href={project.data.link} target="_blank" rel="noopener noreferrer" class="glass-btn">Live View</a>}
-        </div>
-      )}
-    </header>
-
+      <Thumb shape={shape} cols={46} spin />
+    </div>
+    {(github || (link && !video)) && (
+      <p class="m src">
+        {github && <a href={github}>code on github</a>}
+        {link && !video && <a href={link}>visit</a>}
+      </p>
+    )}
     <div class="prose">
       <Content />
-      {youtubeEmbedId && (
+      {video && (
         <div class="video-embed">
-          <iframe
-            src={`https://www.youtube.com/embed/${youtubeEmbedId}`}
-            title={`${project.data.title} (YouTube)`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          />
+          <iframe loading="lazy" src={`https://www.youtube-nocookie.com/embed/${video}`} title={title} allow="encrypted-media; picture-in-picture" allowfullscreen />
         </div>
       )}
     </div>
+    {photos.length > 0 && <Gallery name={command} photos={photos} />}
   </article>
-</BaseLayout>
-
-<style>
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-bottom: 2rem;
-    font-family: var(--font-mono);
-  }
-
-  .back-link:hover {
-    color: var(--accent);
-  }
-
-  .post-header {
-    margin-bottom: 3rem;
-  }
-
-  h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    margin-bottom: 1rem;
-    color: var(--text-bright);
-    letter-spacing: -0.02em;
-  }
-
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-    color: var(--text-main);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-  }
-
-  .external-links {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .glass-btn {
-    display: inline-block;
-    padding: 0.5rem 1rem;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 6px;
-    color: var(--text-bright);
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
-    backdrop-filter: blur(10px);
-  }
-
-  .glass-btn:hover {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    color: var(--accent);
-  }
-
-  .prose {
-    font-size: 1.1rem;
-    line-height: 1.8;
-    color: var(--text-main);
-  }
-
-  .prose :global(h2) {
-    font-size: 1.75rem;
-    color: var(--text-bright);
-    margin: 2rem 0 1rem;
-  }
-
-  .prose :global(h3) {
-    font-size: 1.35rem;
-    color: var(--text-bright);
-    margin: 2rem 0 0.75rem;
-    letter-spacing: -0.02em;
-  }
-
-  .prose :global(p) {
-    margin-bottom: 1.5rem;
-  }
-
-  .prose :global(ul) {
-    margin-bottom: 1.5rem;
-    padding-left: 1.5rem;
-  }
-
-  .prose :global(li) {
-    margin-bottom: 0.5rem;
-  }
-
-  .prose :global(.video-embed) {
-    position: relative;
-    width: 100%;
-    padding-bottom: 56.25%;
-    height: 0;
-    margin: 2rem 0;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid var(--card-border);
-  }
-
-  .prose :global(.video-embed iframe) {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  .fade-in-up {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInUp 0.6s ease forwards;
-  }
-
-  @keyframes fadeInUp {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
+  <p class="more"><a href="/projects">All projects</a><a href={`/projects/${next.id}`}>Next: {next.data.title}</a></p>
+</Base>

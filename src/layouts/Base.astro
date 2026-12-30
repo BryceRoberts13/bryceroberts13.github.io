@@ -1,0 +1,81 @@
+---
+import '../styles/site.css';
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+import { topics } from '../data/projects';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Which menu item to mark. The home page has no menu. */
+  section?: 'home' | 'projects' | 'garden' | 'puzzles' | 'resume';
+}
+const { title, description = 'Bryce Roberts, an MIT student building things from wood, leather and code.', section } = Astro.props;
+const home = section === 'home';
+const nav = ['home', 'projects', 'garden', 'puzzles', 'resume'] as const;
+const url = (n: string) => (n === 'home' ? '/' : `/${n}`);
+const full = title ? `${title} | ${site.name}` : site.name;
+/* what the prompt and the hover previews know about */
+const projects = (await getCollection('projects')).map(({ id, data }) => ({
+  name: data.command,
+  url: `/projects/${id}`,
+  title: data.title,
+  text: data.description,
+  topic: data.topic,
+  label: topics[data.topic],
+  shape: data.shape,
+}));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('br-lights') === 'on') document.documentElement.classList.add('light');
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {home ? (
+      <main id="main" class="w"><slot /></main>
+    ) : (
+      <div class="w in">
+        <aside>
+          <a href="/">{site.name}</a>
+          <p>wood, leather and code</p>
+          <nav class="m" aria-label="Main">
+            {nav.map((n) => <a href={url(n)} aria-current={n === section ? 'page' : undefined}>{n}</a>)}
+          </nav>
+        </aside>
+        <main id="main"><slot /></main>
+      </div>
+    )}
+    <footer class="w m">
+      <a href={`mailto:${site.contact.email}`}>email</a>
+      <a href={site.contact.github}>github</a>
+      <a href={site.contact.linkedin}>linkedin</a>
+      <a href={site.contact.instagram}>instagram</a>
+      <button type="button" id="theme">lights on</button>
+    </footer>
+    <div id="pop" hidden></div>
+    <script type="application/json" id="projects-data" set:html={JSON.stringify(projects).replace(/</g, '\\u003c')} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

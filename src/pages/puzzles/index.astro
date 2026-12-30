@@ -1,351 +1,53 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import SectionGlyph from '../../components/SectionGlyph.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { puzzles, puzzleSeries } from '../../data/puzzles';
 import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Thumb from '../../components/Thumb.astro';
+import { puzzles, puzzleSeries } from '../../data/puzzles';
 
-const notes = (await getCollection('puzzles')).filter((note) => !note.data.draft);
-notes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const now = new Date();
-const currentId = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-
-function notesFor(id: string): CollectionEntry<'puzzles'>[] {
-  return notes.filter((note) => note.data.month === id);
-}
-
-function formattedDate(date: Date) {
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
+const notes = (await getCollection('puzzles')).filter((n) => !n.data.draft);
+const ants = puzzles.find((p) => p.id === '2026-12')!;
+const rest = puzzles.filter((p) => p !== ants);
 ---
 
-<BaseLayout title="Puzzle of the Month | Bryce Roberts">
-  <section class="page-header">
-    <div class="header-content fade-in-up">
-      <h1 class="heading-with-icon">
-        <SectionGlyph kind="puzzles" size={42} />
-        Puzzle of the Month
-      </h1>
-      <div class="divider"></div>
-      <p class="subtitle">
-        3Blue1Brown's {puzzleSeries.year} puzzles with MoMath and Peter Winkler.
-        The shorts and written puzzles are theirs. Notes I write show up on the month, and in the list below.
-      </p>
-      <p class="source-links">
-        <a href={puzzleSeries.mindbenders} target="_blank" rel="noopener noreferrer">Monthly Mindbenders</a>
-        <a href={puzzleSeries.note} target="_blank" rel="noopener noreferrer">Grant on the series</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="year-section" aria-labelledby="year-heading">
-    <h2 id="year-heading" class="section-heading">{puzzleSeries.year}</h2>
-    <div class="puzzle-grid">
-      {puzzles.map((puzzle, index) => {
-        const monthNotes = notesFor(puzzle.id);
-        const isCurrent = puzzle.id === currentId;
-        return (
-          <article
-            id={puzzle.id}
-            class="puzzle-card glass-card fade-in-up"
-            style={`animation-delay: ${0.04 * (index + 1)}s;`}
-          >
-            <div class="card-kicker">
-              <p class="month-label">{puzzle.month}</p>
-              {isCurrent ? <span class="current-badge">This month</span> : null}
-            </div>
-            {puzzle.title ? <h3 class="puzzle-title">{puzzle.title}</h3> : null}
-            {puzzle.note ? <p class="puzzle-note">{puzzle.note}</p> : null}
-            <ul class="puzzle-links">
-              {puzzle.video ? (
-                <li>
-                  <a
-                    href={puzzle.video}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${puzzle.title ?? puzzle.month} short (opens in new tab)`}
-                  >
-                    Short
-                  </a>
-                </li>
-              ) : null}
-              <li>
-                <a
-                  href={puzzle.pdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${puzzle.month} puzzle PDF (opens in new tab)`}
-                >
-                  PDF
-                </a>
-              </li>
-              {puzzle.solution ? (
-                <li>
-                  <a
-                    href={puzzle.solution}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${puzzle.month} solution short (opens in new tab)`}
-                  >
-                    Solution
-                  </a>
-                </li>
-              ) : null}
-              {monthNotes.map((note) => (
-                <li>
-                  <a href={`/puzzles/${note.id}`}>{note.data.title}</a>
-                </li>
-              ))}
-            </ul>
-          </article>
-        );
-      })}
-    </div>
-  </section>
-
-  <section class="notes-section" aria-labelledby="notes-heading">
-    <h2 id="notes-heading" class="section-heading">Notes</h2>
-    {notes.length > 0 ? (
-      <div class="notes-list">
-        {notes.map((note, index) => {
-          const puzzle = puzzles.find((item) => item.id === note.data.month);
-          return (
-            <a
-              href={`/puzzles/${note.id}`}
-              class="note-item glass-card fade-in-up"
-              style={`animation-delay: ${0.06 * (index + 1)}s;`}
-            >
-              <div class="note-meta">
-                <time datetime={note.data.date.toISOString()}>{formattedDate(note.data.date)}</time>
-                {puzzle ? <span class="note-month">{puzzle.month}</span> : null}
-              </div>
-              <h3>{note.data.title}</h3>
-              <p>{note.data.description}</p>
-            </a>
-          );
-        })}
+<Base title="Puzzles" section="puzzles" description="A puzzle a month from 3Blue1Brown, MoMath and Peter Winkler.">
+  <div class="wood">
+    <h1>Puzzles</h1>
+    <p class="lead">One a month from <a href={puzzleSeries.note}>3Blue1Brown</a>, <a href={puzzleSeries.mindbenders}>MoMath</a> and Peter Winkler. The puzzles are theirs. {notes.length ? 'The attempts are mine.' : 'The attempts will be mine, once I write some up.'}</p>
+    <section class="ants" aria-labelledby="ants">
+      <div>
+        <p class="p m">{ants.month} {ants.id.slice(0, 4)}</p>
+        <h2 id="ants">{ants.title}</h2>
+        <p>Sixteen ants land on a circle one meter around, each facing a random way. They all walk at one centimeter a second, and when two meet, both turn around.</p>
+        <p>After 100 seconds, what are the odds that <b>the red ant</b> is exactly where it began?</p>
+        <div class="go"><button type="button" id="walk">let them walk</button><button type="button" id="many">run it 100 times</button></div>
+        <p class="m say2" id="antsay" role="status"></p>
+        <p class="m lk">
+          <a href={ants.video}>short</a><a href={ants.pdf}>pdf</a>
+          {notes.filter((n) => n.data.month === ants.id).map((n) => <a href={`/puzzles/${n.id}`}>my attempt</a>)}
+        </p>
       </div>
-    ) : (
-      <p class="notes-empty">No notes yet.</p>
-    )}
-  </section>
-</BaseLayout>
-
-<style>
-  .page-header {
-    margin-bottom: 3rem;
-  }
-
-  h1 {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.02em;
-    color: var(--text-bright);
-  }
-
-  .subtitle {
-    font-size: 1.125rem;
-    color: var(--text-main);
-    margin-top: 1.5rem;
-    max-width: 42rem;
-    line-height: 1.6;
-  }
-
-  .divider {
-    height: 3px;
-    width: 60px;
-    background: var(--accent);
-    border-radius: 2px;
-  }
-
-  .source-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
-    margin: 1.25rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-  }
-
-  .source-links a {
-    color: var(--accent-link, var(--accent));
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .source-links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .section-heading {
-    font-size: clamp(1.35rem, 3vw, 1.75rem);
-    margin: 0 0 1.25rem;
-    letter-spacing: -0.02em;
-    color: var(--text-bright);
-  }
-
-  .puzzle-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-  }
-
-  .puzzle-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    scroll-margin-top: 1.25rem;
-    min-height: 100%;
-  }
-
-  .puzzle-card:hover {
-    transform: none;
-  }
-
-  .card-kicker {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .month-label {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-main);
-  }
-
-  .current-badge {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-    border-radius: 100px;
-    padding: 0.12rem 0.5rem;
-  }
-
-  .puzzle-title {
-    margin: 0;
-    font-size: 1.15rem;
-    line-height: 1.35;
-    color: var(--text-bright);
-  }
-
-  .puzzle-note {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    color: var(--text-main);
-  }
-
-  .puzzle-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem 1rem;
-    list-style: none;
-    margin: auto 0 0;
-    padding: 0.35rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-  }
-
-  .puzzle-links a {
-    color: var(--accent-link, var(--accent));
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .puzzle-links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .notes-section {
-    margin-top: 4.5rem;
-    padding-top: 3rem;
-    border-top: 1px solid var(--card-border);
-  }
-
-  .notes-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .note-item {
-    display: block;
-    text-decoration: none;
-  }
-
-  .note-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    margin-bottom: 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--text-main);
-  }
-
-  .note-month {
-    color: var(--accent);
-  }
-
-  .note-item h3 {
-    margin: 0 0 0.4rem;
-    font-size: 1.35rem;
-    color: var(--text-bright);
-    transition: color 0.2s ease;
-  }
-
-  .note-item:hover h3 {
-    color: var(--accent);
-  }
-
-  .note-item p {
-    margin: 0;
-    color: var(--text-main);
-  }
-
-  .notes-empty {
-    margin: 0;
-    font-size: 0.95rem;
-    color: var(--muted);
-    font-family: var(--font-mono);
-  }
-
-  .fade-in-up {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInUp 0.6s ease forwards;
-  }
-
-  @keyframes fadeInUp {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .fade-in-up {
-      opacity: 1;
-      transform: none;
-      animation: none;
-    }
-  }
-</style>
+      <div id="ring" role="img" aria-label="Sixteen ants on a circle, drawn in text characters. One is red."><pre class="a0"></pre><pre class="a1"></pre><pre class="a2"></pre></div>
+    </section>
+    <h2 class="grp">More from {puzzleSeries.year}</h2>
+    <div id="months">
+      {rest.map((p) => (
+        <div class="row" id={p.id}>
+          <Thumb shape={p.shape} cols={32} />
+          <div><h3><a href={p.video ?? p.pdf}>{p.title}</a></h3><p>{p.asks}</p></div>
+          <div class="m">
+            <i>{p.month}</i>
+            <span class="lk">
+              {p.video && <a href={p.video} aria-label={`${p.month} short`}>short</a>}
+              <a href={p.pdf} aria-label={`${p.month} pdf`}>pdf</a>
+              {p.solution && <a href={p.solution} aria-label={`${p.month} solution`}>solution</a>}
+              {notes.filter((n) => n.data.month === p.id).map((n) => <a href={`/puzzles/${n.id}`}>my attempt</a>)}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Base>
+<script>
+  import '../../scripts/ants';
+</script>

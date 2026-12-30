@@ -1,0 +1,99 @@
+/*
+ * Tablets: 641px to 1180px wide. Loaded after site.css, which goes straight
+ * from one column to the desktop sidebar at 820px.
+ *   641 to 1024   name and menu across the top, the page gets the full width
+ *   1025 to 1180  the desktop sidebar, narrower
+ * min-height leaves out phones held sideways.
+ */
+@media (min-width:641px) and (max-width:1180px) and (min-height:501px){
+/* the sculpture's text grid is 58 by 36 below 460px and 88 by 50 above, so its box follows its own width */
+#fig{container-type:inline-size}
+#stage{aspect-ratio:1/.947}
+@container (max-width:459.4px){#stage{aspect-ratio:1/1.034}}
+.sh input{text-overflow:ellipsis}
+.job ul,.job p{max-width:38em}
+.vbar{flex-wrap:nowrap}.vbar p{flex:1 1 0}.vbar button{white-space:nowrap}
+}
+
+@media (min-width:641px) and (max-width:1024px) and (min-height:501px){
+.in{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:36px 72px}
+aside{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px}
+aside>a{justify-self:start}aside p{margin:4px 0 0}
+aside nav{grid-area:1/2/3/3;justify-self:end;display:flex;flex-wrap:nowrap;gap:0 20px;border:0;padding:0;margin:0}
+
+/* home */
+.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,40px);min-height:0;padding-block:clamp(44px,7vw,84px)}
+.hero #fig{order:0}
+.hero h1{font-size:clamp(46px,6.9vw,72px)}
+.ls a{grid-template-columns:6em minmax(0,1fr)}
+#latest .row{grid-template-columns:96px minmax(0,1fr);gap:2px 16px}
+#latest .row .th{font-size:6px;grid-row:1/3}#latest .row h3{align-self:end}
+#latest .row .m{grid-column:2;text-align:left;align-self:start}
+
+/* lists */
+.tools{column-gap:20px}
+.row{grid-template-columns:152px minmax(0,1fr) auto;gap:8px 24px}
+.row .th{font-size:7px;grid-row:auto}
+.row .m,#months .row .m{grid-column:auto;text-align:right}.row .m i{display:block;margin-right:0}
+#months .row>.m{grid-column:auto}#months .lk{justify-content:flex-end}
+.notes .row:not(:has(.th)){grid-template-columns:minmax(0,1fr) auto}.notes .row:not(:has(.th)) .m{text-align:right}
+.job{grid-template-columns:11.5em minmax(0,1fr)}
+
+/* pages */
+.top{grid-template-columns:minmax(0,1fr) auto;gap:32px}
+.ants{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 36px}
+.prose{grid-template-columns:minmax(0,33em)}
+.prose>blockquote{grid-column:1}
+}
+
+/* room for margin notes again */
+@media (min-width:740px) and (max-width:1024px) and (min-height:501px){
+.prose{grid-template-columns:minmax(0,31em) minmax(150px,1fr);gap:0 36px}
+.prose>blockquote{grid-column:2;max-width:16em;padding-left:0}
+}
+
+/* the slider gets its own line, with the frame count and next below */
+@media (min-width:641px) and (max-width:800px) and (min-height:501px){
+#bar{gap:0 14px}#bar input{flex:1 0 100%}#bar button{margin-left:auto}
+}
+
+/* the story across the top, then what's current beside the latest projects */
+@media (min-width:641px) and (max-width:960px) and (min-height:501px){
+.split{grid-template-columns:minmax(0,1fr);gap:44px}
+.split>div+div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;gap:0 36px}
+.split>div+div>.p{margin-top:0!important}
+.split .now{grid-area:2/1}.split .now~.p{grid-area:1/2}#latest{grid-area:2/2}
+#latest .row:first-child{padding-top:0}
+}
+
+@media (min-width:1025px) and (max-width:1180px) and (min-height:501px){
+.in{grid-template-columns:166px minmax(0,1fr);gap:48px}
+.row{grid-template-columns:160px minmax(0,1fr) auto}.row .th{font-size:7.4px}#latest .row .th{font-size:8px}
+}
+
+/*
+ * Touch. Runs past 1180px because an 11 or 13 inch iPad held sideways is 1194
+ * to 1376px wide; a coarse pointer keeps it off laptops and desktops.
+ */
+@media (min-width:641px) and (max-width:1400px) and (min-height:501px) and (pointer:coarse){
+button,#bar input{min-height:44px}button{min-width:44px}
+nav a{padding-block:12px}aside nav{padding-block:4px}
+aside>a{padding-block:7px;margin-block:-7px}
+.ls a{min-height:44px;padding-block:8px}
+#cap a{padding-block:8px}
+.more{padding-top:8px}.more a{padding-block:8px}
+.src{gap:0 22px}.src a{padding-block:12px}
+.lk{gap:0}.lk a{min-width:44px;padding:12px 9px;text-align:center}
+.ants .lk{margin-left:-9px}#months .lk{margin-right:-9px}
+#months h3 a{display:inline-block;padding-block:8px;margin-block:-8px}
+footer{gap:4px 24px;padding-block:18px 32px}footer a{min-width:44px;padding-block:12px}
+/* a hover sticks after a tap, so rows answer the press instead */
+.row:hover{background:none}.row:hover h3{text-decoration:none}
+.row:active{background:linear-gradient(90deg,transparent,var(--lift) 20%,transparent)}
+/* no text selection or image menu while dragging */
+#stage,.view{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+}
+@media (min-width:641px) and (max-width:1024px) and (min-height:501px) and (pointer:coarse){
+aside nav{padding:0;margin-bottom:-12px}
+aside nav a{min-width:44px;text-align:center}aside nav a:last-child{text-align:right}
+}

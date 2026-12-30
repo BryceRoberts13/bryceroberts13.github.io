@@ -4,7 +4,22 @@ import { hero } from './objects';
 
 /* objects: rows spin on hover, page headers spin all the time */
 let spinning: HTMLElement | null = null;
-const row = (e: Event) => (spinning = (e.target as Element).closest?.('.row')?.querySelector<HTMLElement>('.th') ?? null);
+const tablet = matchMedia('(min-width: 641px) and (max-width: 1400px) and (min-height: 501px) and (pointer: coarse)');
+const row = (e: Event) => {
+  if (tablet.matches && (e as PointerEvent).pointerType === 'touch') return;
+  spinning = (e.target as Element).closest?.('.row')?.querySelector<HTMLElement>('.th') ?? null;
+};
+/* nothing hovers on a tablet, so the row nearest the middle of the screen spins */
+const inRows = $$('.row .th');
+function middle() {
+  let best = innerHeight * 0.4, found: HTMLElement | null = null;
+  for (const e of inRows) {
+    if (!e.isConnected) continue;
+    const r = e.getBoundingClientRect(), off = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+    if (off < best) (best = off), (found = e);
+  }
+  return found;
+}
 document.addEventListener('pointerover', row);
 document.addEventListener('focusin', row);
 if (!still) {
@@ -15,7 +30,8 @@ if (!still) {
     if (t - last < 66) return;
     const dt = Math.min(0.2, (t - last) / 1000);
     last = t;
-    if (spinning?.isConnected) paint(spinning, (yaw += dt * 1.5));
+    const now = spinning?.isConnected ? spinning : tablet.matches ? middle() : null;
+    if (now) paint(now, (yaw += dt * 1.5));
     always.forEach((e) => {
       const r = e.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) paint(e, t / 2600);
@@ -50,10 +66,10 @@ const hide = () => {
 $$<HTMLAnchorElement>('main a[href^="/projects/"]').forEach((a) => {
   const p = projects.find((p) => p.url === a.getAttribute('href')?.replace(/\/$/, ''));
   if (!p || a.closest('.row, .more, #cap')) return;
-  /* on touch screens a preview would cover the page the tap is opening */
-  if (!touch) a.addEventListener('mouseenter', () => preview(a, p));
+  /* not on touch: it would cover the page the tap is opening, and iOS can spend the first tap on it */
+  a.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && preview(a, p));
   a.addEventListener('focus', () => a.matches(':focus-visible') && preview(a, p));
-  a.addEventListener('mouseleave', hide);
+  a.addEventListener('pointerleave', hide);
   a.addEventListener('blur', hide);
 });
 
@@ -220,6 +236,9 @@ document.addEventListener('submit', (e) => {
   const words = input.value.toLowerCase().split(/[\s=]+/).map((w) => w.replace(/\W/g, '')).filter(Boolean);
   input.value = '';
   if (!words.length) return;
+  /* put an on-screen keyboard away first, it covers the answer and the photos */
+  const screen = visualViewport;
+  if (screen && screen.height * screen.scale < document.documentElement.clientHeight - 150) input.blur();
   const out = form.nextElementSibling!, text = run(words) ?? '';
   out.textContent = text;
   /* tables of commands shrink to fit a phone instead of wrapping */
@@ -233,5 +252,6 @@ addEventListener('keydown', (e) => {
   if (input) input.focus();
   else go('/#cmd');
 });
+/* no / key to mention on a touch screen */
 if (touch) $('#cmd')?.setAttribute('placeholder', 'type help');
 if (location.hash === '#cmd') $('#cmd')?.focus();

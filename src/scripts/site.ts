@@ -4,7 +4,22 @@ import { hero } from './objects';
 
 /* objects: rows spin on hover, page headers spin all the time */
 let spinning: HTMLElement | null = null;
-const row = (e: Event) => (spinning = (e.target as Element).closest?.('.row')?.querySelector<HTMLElement>('.th') ?? null);
+const tablet = matchMedia('(min-width: 641px) and (max-width: 1400px) and (min-height: 501px) and (pointer: coarse)');
+const row = (e: Event) => {
+  if (tablet.matches && (e as PointerEvent).pointerType === 'touch') return;
+  spinning = (e.target as Element).closest?.('.row')?.querySelector<HTMLElement>('.th') ?? null;
+};
+/* nothing hovers on a tablet, so the row nearest the middle of the screen spins */
+const inRows = $$('.row .th');
+function middle() {
+  let best = innerHeight * 0.4, found: HTMLElement | null = null;
+  for (const e of inRows) {
+    if (!e.isConnected) continue;
+    const r = e.getBoundingClientRect(), off = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+    if (off < best) (best = off), (found = e);
+  }
+  return found;
+}
 document.addEventListener('pointerover', row);
 document.addEventListener('focusin', row);
 if (!still) {
@@ -15,7 +30,8 @@ if (!still) {
     if (t - last < 66) return;
     const dt = Math.min(0.2, (t - last) / 1000);
     last = t;
-    if (spinning?.isConnected) paint(spinning, (yaw += dt * 1.5));
+    const now = spinning?.isConnected ? spinning : tablet.matches ? middle() : null;
+    if (now) paint(now, (yaw += dt * 1.5));
     always.forEach((e) => {
       const r = e.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) paint(e, t / 2600);
@@ -50,9 +66,10 @@ const hide = () => {
 $$<HTMLAnchorElement>('main a[href^="/projects/"]').forEach((a) => {
   const p = projects.find((p) => p.url === a.getAttribute('href')?.replace(/\/$/, ''));
   if (!p || a.closest('.row, .more, #cap')) return;
-  a.addEventListener('mouseenter', () => preview(a, p));
-  a.addEventListener('focus', () => preview(a, p));
-  a.addEventListener('mouseleave', hide);
+  /* not on touch: iOS can spend the first tap on the preview, so the link needs a second */
+  a.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && preview(a, p));
+  a.addEventListener('focus', () => a.matches(':focus-visible') && preview(a, p));
+  a.addEventListener('pointerleave', hide);
   a.addEventListener('blur', hide);
 });
 
@@ -190,6 +207,9 @@ document.addEventListener('submit', (e) => {
   const input = form.querySelector('input')!;
   const words = input.value.toLowerCase().split(/[\s=]+/).map((w) => w.replace(/\W/g, '')).filter(Boolean);
   input.value = '';
+  /* put an on-screen keyboard away first, it covers the answer and the photos */
+  const screen = visualViewport;
+  if (screen && screen.height * screen.scale < document.documentElement.clientHeight - 150) input.blur();
   if (words.length) form.nextElementSibling!.textContent = run(words) ?? '';
 });
 addEventListener('keydown', (e) => {
@@ -201,3 +221,5 @@ addEventListener('keydown', (e) => {
   else go('/#cmd');
 });
 if (location.hash === '#cmd') $('#cmd')?.focus();
+/* no / key to mention on a tablet */
+if (tablet.matches) $('#cmd')?.setAttribute('placeholder', 'type help');

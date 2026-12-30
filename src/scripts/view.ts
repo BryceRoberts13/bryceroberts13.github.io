@@ -210,11 +210,13 @@ export function view(host: HTMLElement) {
   };
   let all = false;
   const size = () => (all ? hypot(host.clientWidth, host.clientHeight) * 1.2 : 0);
-  host.addEventListener('pointermove', (e) => {
+  const open = (e: PointerEvent) => {
     if (all) return;
     at(e);
     want = min(120, host.clientWidth * 0.2);
-  });
+  };
+  host.addEventListener('pointermove', open);
+  host.addEventListener('pointerdown', open);
   host.addEventListener('pointerleave', () => (want = size()));
   start();
   return {

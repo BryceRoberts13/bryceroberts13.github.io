@@ -112,6 +112,8 @@ main{min-width:0}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:1
 .prose>blockquote{grid-column:2;margin:0 0 18px;align-self:start;max-width:16em;color:var(--soft);font-size:16.5px;line-height:1.42;border-top:1px solid var(--line);padding-top:8px}.prose>blockquote p{margin:0}
 .prose>.video-embed{grid-column:1/-1;max-width:760px}.video-embed{aspect-ratio:16/9;background:var(--lift)}.video-embed iframe{width:100%;height:100%;border:0;display:block}
 .src{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 22px}
+.prose>pre{font-size:14px;line-height:1.4;overflow-x:auto;user-select:text;margin:4px 0 24px}.prose>pre.cool{padding:16px 18px;justify-self:start;max-width:100%}
+.old{border:1px solid var(--line);background:var(--lift);padding:12px 16px;margin:0 0 26px;max-width:42em}
 /* views of Marin */
 .view{position:relative;height:clamp(300px,44vw,470px);overflow:hidden;background:#15130f;margin:22px 0 10px;touch-action:pan-y}
 .view img,.view canvas{position:absolute;inset:0;width:100%;height:100%}.view img{object-fit:cover;object-position:var(--pos,50% 50%)}.view.live img{opacity:0}.view.drawn img{opacity:1}

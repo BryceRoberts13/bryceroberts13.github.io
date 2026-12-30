@@ -18,6 +18,7 @@ npm run preview  # Preview production build
 
 - **A note:** add a markdown file to `src/content/garden/`. Tag it `patch-notes` to mark it as one.
 - **A project:** add a markdown file to `src/content/projects/`. `command` is its name in the prompt, `shape` is its ASCII object, and `photos` lists names from `src/data/photos.ts`. A `>` quote becomes a margin note.
+- **Archiving a project:** add `replacedBy: <new file name>` to the old one. It gets a notice, leaves the main list, and moves to the archive on the projects page. Give it a different `command`.
 - **A puzzle attempt:** copy `src/content/puzzles/example.md` and set `draft: false`. New months go in `src/data/puzzles.ts`.
 - **A photo:** put it in `src/assets/shop/` and add it to `src/data/photos.ts`.
 - **Originals:** full-size shop photos and clips live in `originals/`. They stay in git but are not published.

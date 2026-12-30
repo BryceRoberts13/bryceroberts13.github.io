@@ -7,9 +7,13 @@ import { month, topics } from '../../data/projects';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return all.map((project, i) => ({ params: { slug: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
+  const current = all.filter((p) => !p.data.replacedBy);
+  return all.map((project) => {
+    const newer = all.find((p) => p.id === project.data.replacedBy?.id);
+    return { params: { slug: project.id }, props: { project, newer, next: newer ?? current[(current.indexOf(project) + 1) % current.length] } };
+  });
 }
-const { project, next } = Astro.props;
+const { project, newer, next } = Astro.props;
 const { title, description, date, topic, shape, command, photos, link, github } = project.data;
 const { Content } = await render(project);
 const video = link?.match(/youtube\.com\/watch\?v=([\w-]+)/)?.[1];
@@ -17,6 +21,7 @@ const video = link?.match(/youtube\.com\/watch\?v=([\w-]+)/)?.[1];
 
 <Base title={title} description={description} section="projects">
   <article class={topic}>
+    {newer && <p class="old">This is the old one, archived as it was in {month(date)}. The current version is <a href={`/projects/${newer.id}`}>{newer.data.title}</a>.</p>}
     <div class="top">
       <div>
         <p class="p m">{topics[topic]}, {month(date)}</p>

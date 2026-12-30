@@ -4,7 +4,9 @@ import Base from '../../layouts/Base.astro';
 import ProjectRow from '../../components/ProjectRow.astro';
 import { topics, type Topic } from '../../data/projects';
 
-const projects = (await getCollection('projects')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const all = (await getCollection('projects')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const projects = all.filter((p) => !p.data.replacedBy);
+const archive = all.filter((p) => p.data.replacedBy);
 const years = [...new Set(projects.map((p) => p.data.date.getUTCFullYear()))];
 const count = (t: string) => projects.filter((p) => p.data.topic === t).length;
 ---
@@ -30,6 +32,12 @@ const count = (t: string) => projects.filter((p) => p.data.topic === t).length;
       </Fragment>
     ))}
   </div>
+  {archive.length > 0 && (
+    <section>
+      <h2 class="grp">Archive</h2>
+      {archive.map((project) => <ProjectRow project={project} text="An old version, kept as it was." />)}
+    </section>
+  )}
 </Base>
 <script>
   import '../../scripts/projects';

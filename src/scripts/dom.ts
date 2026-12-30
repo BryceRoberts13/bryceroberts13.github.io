@@ -3,7 +3,8 @@ import { thumb } from './ascii';
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
 export const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const isLight = () => document.documentElement.classList.contains('light');
+/** `print` is on the page while it prints, see print.ts */
+export const isLight = () => document.documentElement.matches('.light, .print');
 
 export function store(key: string, value?: string): string | null {
   try {

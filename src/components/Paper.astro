@@ -1,0 +1,30 @@
+---
+/**
+ * The top of a printed page: contact details on the resume and home page, name and
+ * address everywhere else. `hidden` keeps it off the screen; styles/print.css shows it.
+ */
+import { site } from '../data/site';
+interface Props {
+  section?: string;
+}
+const { section } = Astro.props;
+const { email, github, linkedin } = site.contact;
+const bare = (u: string | URL) => String(u).replace(/^https?:\/\/(www\.)?|\/$/g, '');
+const here = new URL(Astro.url.pathname, Astro.site);
+---
+
+<header class={`paper on-${section}`} hidden>
+  {section !== 'home' && <p class="name">{site.name}</p>}
+  <p class="m">
+    {section === 'resume' || section === 'home' ? (
+      <>
+        <a href={`mailto:${email}`}>{email}</a>
+        <a href={linkedin}>{bare(linkedin)}</a>
+        <a href={github}>{bare(github)}</a>
+        <a href={String(Astro.site)}>{bare(Astro.site!)}</a>
+      </>
+    ) : (
+      <a href={String(here)}>{bare(here)}</a>
+    )}
+  </p>
+</header>

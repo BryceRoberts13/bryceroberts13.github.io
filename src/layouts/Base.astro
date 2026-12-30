@@ -1,6 +1,8 @@
 ---
 import '../styles/site.css';
+import '../styles/print.css';
 import { getCollection } from 'astro:content';
+import Paper from '../components/Paper.astro';
 import { site } from '../data/site';
 import { topics } from '../data/projects';
 
@@ -51,6 +53,7 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <Paper section={section} />
     {home ? (
       <main id="main" class="w"><slot /></main>
     ) : (
@@ -76,6 +79,7 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
     <script type="application/json" id="projects-data" set:html={JSON.stringify(projects).replace(/</g, '\\u003c')} />
     <script>
       import '../scripts/site';
+      import '../scripts/print';
     </script>
   </body>
 </html>

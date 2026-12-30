@@ -1,0 +1,163 @@
+/* Paper and "Save as PDF". Paper is narrow enough to match the phone rules in site.css,
+   so everything sits inside :root to win over them whatever order they load in. */
+@media print {
+  @page {
+    margin: 0.7in 0.75in 0.75in;
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font: 7.5pt "IBM Plex Mono", monospace;
+      color: #666;
+    }
+  }
+
+  html:root {
+    --bg: #fff; --ink: #111; --soft: #555; --line: #bbb; --lift: #fff;
+    --wood: #80560c; --leather: #9a4320; --code: #33652a; --film: #2b5682;
+    color-scheme: light;
+  }
+
+  :root {
+    body { background: #fff; font-size: 11pt; line-height: 1.42; overflow: visible; }
+    .m, time, figcaption { font-size: 8pt; }
+    a { text-decoration-color: #999; }
+    .w, .in { display: block; max-width: none; margin: 0; padding: 0; }
+
+    /* screen only */
+    aside, footer, .skip, #pop, form, button, #bar, .say2, .tools, .more, .ls, iframe,
+    .p:has(> b) { display: none !important; }
+
+    /* page breaks */
+    h1, h2, h3 { break-after: avoid; break-inside: avoid; }
+    .row h3 { break-after: auto; } /* or a whole list sticks to whatever follows it */
+    p, li { orphans: 3; widows: 3; }
+    .video-embed { break-before: avoid; }
+    figure, pre, blockquote, .row, .job, .th, .view, .film-link { break-inside: avoid; }
+
+    /* top of the page */
+    .paper[hidden] { display: block !important; }
+    .paper p { margin: 0; }
+    header.paper[hidden] {
+      display: flex !important; justify-content: space-between; align-items: baseline; gap: 4pt 18pt;
+      border-bottom: 0.5pt solid var(--line); padding-bottom: 6pt; margin-bottom: 20pt;
+    }
+    header.paper a { text-decoration: none; color: var(--soft); }
+    header.paper .name { font-size: 13pt; line-height: 1.1; }
+    :is(.on-home, .on-resume) p.m { display: flex; flex-wrap: wrap; gap: 0 15pt; font: 10pt/1.4 "EB Garamond", Garamond, Georgia, serif; }
+
+    .in h1 { font-size: 27pt; margin-bottom: 7pt; }
+    .lead { font-size: 13pt; line-height: 1.35; margin-bottom: 14pt; max-width: 34em; }
+    .p { margin-bottom: 6pt; }
+    .grp { font-size: 16pt; padding: 14pt 0 3pt; }
+    .top { grid-template-columns: minmax(0, 1fr) auto; gap: 24pt; margin-bottom: 16pt; }
+    .top .th { font-size: 4.6pt; }
+
+    /* addresses. An address after a link says it is one, so those lose the underline */
+    .prose a:not(.film-link a), .lead a, .src a, .lk a { text-decoration: none; }
+    .prose a[href^="http"]:not(.film-link a)::after, .prose a[href^="/"]::after, .lead a::after {
+      content: " (" attr(href) ")"; font: 7.5pt "IBM Plex Mono", monospace; color: var(--soft); overflow-wrap: anywhere;
+    }
+    .prose a[href^="/"]::after { content: " (bryceroberts13.github.io" attr(href) ")"; }
+    .src { display: block; margin-bottom: 14pt; }
+    .src a { display: block; }
+    .src a::after { content: "  " attr(href); color: var(--soft); }
+
+    /* text and margin notes */
+    .prose { display: block; font-size: 11pt; margin-top: 0 !important; }
+    .prose:has(> blockquote) { display: grid; grid-template-columns: minmax(0, 1fr) 1.6in; gap: 0 0.3in; }
+    .prose > * { max-width: 5.4in; margin-bottom: 9pt; }
+    .prose > h2 { font-size: 16pt; margin: 15pt 0 5pt; }
+    .prose > h3 { font-size: 13pt; margin: 11pt 0 4pt; }
+    .prose li { margin-bottom: 3pt; }
+    .prose > blockquote { grid-column: 2; font-size: 9.5pt; padding: 5pt 0 0; }
+    .prose > p:has(> img) { grid-column: 1; margin-block: 4pt 14pt; break-inside: avoid; }
+    .prose img { width: auto; max-width: 100%; max-height: 3in; }
+    .prose > p:has(> img) em { font-size: 8pt; margin-top: 4pt; }
+    .prose > .video-embed { aspect-ratio: auto; background: none; }
+
+    /* photos: rows by their own shape, whatever the layout was on screen */
+    .gal.gal { display: flex; flex-wrap: wrap; gap: 11pt; margin-top: 14pt; }
+    .gal :is(.just, .cols, .cols > div, .cell) { display: contents !important; }
+    .gal figure { flex: var(--r) 1 calc(var(--r) * 1.5in) !important; max-width: calc(var(--r) * 2.3in); }
+    .gal.gal img { aspect-ratio: var(--r); object-fit: cover; padding: 0; }
+    .gal.gal figcaption { display: block; margin-top: 3pt; font-size: 7.5pt; }
+
+    /* the photo under the text, since the drawn one is always dark */
+    .view, .view.strip { height: 2in; background: none; margin: 10pt 0 5pt; }
+    .view:not(.strip) { height: 3.4in; }
+    .view.view img { opacity: 1; }
+    .view canvas { display: none; }
+    .vbar { margin-bottom: 14pt; }
+
+    /* lists */
+    .row { grid-template-columns: 1.15in minmax(0, 1fr) auto; gap: 0 16pt; padding: 7pt 0; }
+    .row .th { font-size: 3.5pt; grid-row: auto; }
+    .row h3, #latest .row h3 { font-size: 13.5pt; }
+    .row p { margin-top: 1pt; font-size: 10.5pt; line-height: 1.3; max-width: none; }
+    .row .m { grid-column: auto; text-align: right; }
+    .row .m i { display: block; margin: 0; }
+    .notes { margin-top: 14pt; }
+    .notes .row:not(:has(.th)) { grid-template-columns: minmax(0, 1fr) auto; }
+    .notes .row:not(:has(.th)) .m { grid-column: auto; text-align: right; }
+
+    /* puzzles */
+    .ants.ants { --red: #b3261e; grid-template-columns: minmax(0, 1fr) 2.6in; gap: 20pt; margin: 14pt 0 6pt; break-inside: avoid; }
+    .ants h2 { font-size: 18pt; margin-bottom: 5pt; }
+    .ants p { margin-bottom: 7pt; }
+    #ring { width: 2.6in; font-size: calc(2.6in / 38.4) !important; }
+    .lk { display: flex; flex-wrap: wrap; gap: 0 12pt; }
+    .lk a::after { content: " " attr(href); }
+    .lk a[href$=".pdf"]:not(:only-child)::after { content: none; }
+    #months .row { grid-template-columns: 1.15in minmax(0, 1fr); padding: 5pt 0; }
+    #months .lk { justify-content: flex-start; }
+    #months .row .th { grid-row: 1 / 3; font-size: 3.2pt; }
+    #months .row > .m { grid-column: 2; text-align: left; margin-top: 2pt; }
+
+    /* home */
+    .hero { grid-template-columns: minmax(0, 1fr) 3in; gap: 24pt; min-height: 0; padding: 0 0 14pt; }
+    .hero #fig { order: 0; }
+    .hero h1 { font-size: 38pt; margin-bottom: 8pt; }
+    .hero .say { font-size: 14pt; margin: 0; }
+    #stage { width: 3in; font-size: calc(3in / var(--cols, 88) / 0.6) !important; }
+    #cap { margin-top: 4pt; }
+    #cap a { font-size: 13pt; text-decoration: none; }
+    #cap a::after { content: none; }
+    .sec { padding-block: 14pt; }
+    .split > div:first-child::before { content: "Story"; }
+    .now::before { content: "Now"; }
+    #latest::before { content: "Latest projects"; }
+    .split > div:first-child::before, .now::before, #latest::before { display: block; font-size: 16pt; line-height: 1.1; margin-bottom: 8pt; }
+    #latest { margin-top: 12pt; }
+    .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28pt; }
+    .sec:has(> [data-gal]) { border: 0; padding-top: 0; break-before: page; }
+    .sec > [data-gal]::before { content: "From the bench"; font-size: 16pt; line-height: 1.1; }
+    .sec .gal figure { flex-basis: calc(var(--r) * 1.75in) !important; max-width: calc(var(--r) * 2.7in); }
+    dl { grid-template-columns: 5.5em minmax(0, 1fr); gap: 6pt 8pt; }
+    dt { font-size: 8pt; line-height: 2; }
+    .now li { padding-bottom: 6pt; }
+    #latest .row { grid-template-columns: 0.8in minmax(0, 1fr) auto; gap: 10pt; padding: 4pt 0; }
+    #latest .th { font-size: 3.6pt; }
+
+    /* resume */
+    header.on-resume[hidden] { display: block !important; border: 0; padding: 0; margin-bottom: 3pt; }
+    header.on-resume .name { font-size: 28pt; letter-spacing: -0.015em; margin-bottom: 4pt; }
+    .on-resume ~ .in {
+      font-size: 10.2pt; line-height: 1.28;
+      h1, .src:has([href="/resume.pdf"]) { display: none; }
+      .lead { font-size: 11.5pt; font-style: italic; color: var(--soft); margin-bottom: 2pt; max-width: none; }
+      .grp { font-size: 14pt; line-height: 1.2; padding: 7pt 0 1pt; border-color: #777; }
+      .src { font: inherit; margin: 5pt 0 0 !important; }
+      .src a { display: inline; text-decoration: none; text-transform: capitalize; }
+      .src a::after { content: ", "; color: inherit; }
+      .src a:last-child::after { content: none; }
+    }
+    .job { display: block; padding: 4pt 0; border: 0; }
+    .job > .m { float: right; padding: 2.5pt 0 0 14pt; }
+    .job h3 { font-size: 12.2pt; }
+    .job p { margin: 0; }
+    .job ul { margin-top: 1.5pt; }
+    .job li { margin-bottom: 1pt; line-height: 1.27; }
+    .job:has(> .m + p) { display: grid; grid-template-columns: 1.6in minmax(0, 1fr); padding: 1.5pt 0; }
+    .job > .m:has(+ p) { padding: 2.5pt 0 0; }
+    .job > .m + p { color: var(--ink); }
+  }
+}

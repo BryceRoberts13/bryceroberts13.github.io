@@ -2,6 +2,7 @@
 import SectionGlyph from './SectionGlyph.astro';
 import type { SectionGlyphKind } from './SectionGlyph.astro';
 import { getCollection } from 'astro:content';
+import { puzzles } from '../data/puzzles';
 import { site } from '../data/site';
 
 const PREVIEW_LIMIT = 6;
@@ -39,6 +40,8 @@ const projectItems = projectsRaw.slice(0, PREVIEW_LIMIT).map((e) => ({
   date: e.data.date,
   category: e.data.category,
 }));
+
+const puzzlePreview = puzzles.slice(0, 4);
 
 const glyphSize = 38;
 ---
@@ -116,6 +119,31 @@ const glyphSize = 38;
 
     <a href="/garden" class="home-preview-view-all reveal-on-scroll">
       View all notes <span class="home-preview-view-all-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <section class="home-preview-block" aria-labelledby="home-puzzles-heading">
+    <h2 id="home-puzzles-heading" class="home-preview-heading-host reveal-on-scroll">
+      <a href="/puzzles" class="home-preview-heading heading-with-icon home-preview-heading-link">
+        <SectionGlyph kind="puzzles" size={glyphSize} />
+        Puzzles
+      </a>
+    </h2>
+    <p class="home-preview-subtitle reveal-on-scroll">
+      3Blue1Brown's puzzle of the month, with MoMath and Peter Winkler.
+    </p>
+    <ul class="home-preview-list reveal-on-scroll">
+      {puzzlePreview.map((puzzle) => (
+        <li>
+          <a href={`/puzzles#${puzzle.id}`} class="home-preview-row">
+            <time class="home-preview-time" datetime={puzzle.id}>{puzzle.month.slice(0, 3)}</time>
+            <span class="home-preview-title">{puzzle.title ?? 'Written puzzle'}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a href="/puzzles" class="home-preview-view-all reveal-on-scroll">
+      View all puzzles <span class="home-preview-view-all-arrow" aria-hidden="true">→</span>
     </a>
   </section>
 

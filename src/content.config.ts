@@ -35,8 +35,21 @@ const gardenCollection = defineCollection({
   })
 });
 
+const puzzlesCollection = defineCollection({
+  loader: glob({ base: './src/content/puzzles', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.date(),
+    /** Catalog id from src/data/puzzles.ts, e.g. 2026-02 */
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    draft: z.boolean().default(false),
+  })
+});
+
 export const collections = {
   about: aboutCollection,
   projects: projectsCollection,
   garden: gardenCollection,
+  puzzles: puzzlesCollection,
 };

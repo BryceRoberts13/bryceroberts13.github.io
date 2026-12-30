@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { puzzles } from '../../data/puzzles';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('puzzles')).filter((note) => !note.data.draft);
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const puzzle = puzzles.find((item) => item.id === note.data.month);
+
+const formattedDate = new Date(note.data.date).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout title={`${note.data.title} | Bryce Roberts`}>
+  <article class="puzzle-note fade-in-up">
+    <a href="/puzzles" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back to puzzles
+    </a>
+
+    <header class="post-header">
+      <h1>{note.data.title}</h1>
+      <div class="meta">
+        <time datetime={note.data.date.toISOString()}>{formattedDate}</time>
+        {puzzle ? (
+          <a class="month-link" href={`/puzzles#${puzzle.id}`}>{puzzle.month} {puzzle.id.slice(0, 4)}</a>
+        ) : null}
+      </div>
+      {puzzle ? (
+        <ul class="source-links">
+          {puzzle.video ? (
+            <li>
+              <a href={puzzle.video} target="_blank" rel="noopener noreferrer">Short</a>
+            </li>
+          ) : null}
+          <li>
+            <a href={puzzle.pdf} target="_blank" rel="noopener noreferrer">PDF</a>
+          </li>
+          {puzzle.solution ? (
+            <li>
+              <a href={puzzle.solution} target="_blank" rel="noopener noreferrer">Solution</a>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+    </header>
+
+    <div class="prose glass-card">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    font-family: var(--font-mono);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .post-header {
+    margin-bottom: 3rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 1rem;
+    color: var(--text-bright);
+    letter-spacing: -0.02em;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .month-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .month-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .source-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .source-links a {
+    color: var(--accent-link, var(--accent));
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .source-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .prose {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-main);
+  }
+
+  .prose :global(h2) {
+    font-size: 1.75rem;
+    color: var(--text-bright);
+    margin: 2rem 0 1rem;
+  }
+
+  .prose :global(h3) {
+    font-size: 1.4rem;
+    color: var(--text-bright);
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  .prose :global(p) {
+    margin-bottom: 1.5rem;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 1.5rem;
+    padding-left: 1.75rem;
+  }
+
+  .prose :global(ol) {
+    list-style: decimal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose :global(ul) {
+    list-style: disc;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.65rem;
+    padding-left: 0.35rem;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+  }
+
+  .prose :global(li > p) {
+    margin-bottom: 0.65rem;
+  }
+
+  .prose :global(li > p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .prose :global(pre) {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--card-border);
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .prose :global(a) {
+    color: var(--accent-link, var(--accent));
+  }
+
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in-up {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+  }
+</style>

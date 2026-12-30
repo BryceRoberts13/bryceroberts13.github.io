@@ -1,0 +1,27 @@
+import { thumb } from './ascii';
+
+export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
+export const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const isLight = () => document.documentElement.classList.contains('light');
+
+export function store(key: string, value?: string): string | null {
+  try {
+    if (value === undefined) return localStorage.getItem(key);
+    localStorage.setItem(key, value);
+  } catch {}
+  return null;
+}
+
+/** Redraw a small object. */
+export function paint(e: HTMLElement, yaw?: number) {
+  const out = thumb(e.dataset.o!, +e.dataset.c!, yaw, isLight());
+  [...e.children].forEach((p, i) => (p.textContent = out[i]));
+}
+
+export type Project = { name: string; url: string; title: string; text: string; topic: string; label: string; shape: string };
+export const projects: Project[] = JSON.parse($('#projects-data')!.textContent!);
+
+/** Lets the prompt drive the carving on the home page. */
+export const carving: { pick?: (i: number) => void } = {};
+export const say = (id: string, text: string) => ($(id)!.textContent = text);

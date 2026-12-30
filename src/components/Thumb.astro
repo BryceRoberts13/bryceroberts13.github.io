@@ -1,0 +1,12 @@
+---
+import { thumb } from '../scripts/ascii';
+interface Props {
+  shape: string;
+  cols?: number;
+  spin?: boolean;
+}
+const { shape, cols = 36, spin = false } = Astro.props;
+const [a, b, c] = thumb(shape, cols);
+---
+
+<div class="th" aria-hidden="true" data-o={shape} data-c={cols} data-spin={spin ? '' : undefined}><pre class="r0" set:text={a} /><pre class="r1" set:text={b} /><pre class="r2" set:text={c} /></div>

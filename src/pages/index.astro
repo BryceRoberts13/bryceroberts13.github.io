@@ -1,11 +1,64 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HomeBelowFold from '../components/HomeBelowFold.astro';
-import HomeHero from '../components/HomeHero.astro';
-import { site } from '../data/site';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Gallery from '../components/Gallery.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import Prompt from '../components/Prompt.astro';
+import { bench } from '../data/photos';
+import { puzzles } from '../data/puzzles';
+
+const latest = (await getCollection('projects'))
+  .filter((p) => !p.data.stub)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 ---
 
-<BaseLayout title={site.name}>
-  <HomeHero />
-  <HomeBelowFold />
-</BaseLayout>
+<Base section="home">
+  <section class="hero">
+    <div>
+      <p class="p m"><b>~</b> $ whoami</p>
+      <h1>Bryce Roberts</h1>
+      <p class="say">MIT student building things from wood, leather and code.</p>
+      <p class="p m"><b>~</b> $ ls</p>
+      <ul class="ls">
+        <li><a href="/projects"><span class="m">projects/</span><span>code, leather, wood and stop-motion</span></a></li>
+        <li><a href="/garden"><span class="m">garden/</span><span>notes, still growing</span></a></li>
+        <li><a href="/puzzles"><span class="m">puzzles/</span><span>one a month</span></a></li>
+        <li><a href="/resume"><span class="m">resume</span><span>the formal version</span></a></li>
+      </ul>
+      <Prompt id="cmd" hint="type help, or press / from anywhere" />
+    </div>
+    <div id="fig">
+      <div id="stage" role="img" aria-label="A block of wood on a turntable being carved into an object, drawn in text characters"><pre class="r0"></pre><pre class="r1"></pre><pre class="r2"></pre></div>
+      <p id="cap"><a id="what" href="/projects">Projects</a><span class="m" id="obj"></span></p>
+      <div id="bar" class="m"><input id="scrub" type="range" min="0" max="1400" value="0" aria-label="Carving frame" /><span id="fr"></span><button type="button" id="next">next</button></div>
+    </div>
+  </section>
+
+  <section class="sec split">
+    <div>
+      <p class="p m"><b>~</b> $ cat story</p>
+      <dl>
+        <dt>early on</dt><dd>Grew up in Mill Valley, California, close to the trails.</dd>
+        <dt>4th grade</dt><dd>First carving, at a bushcraft camp.</dd>
+        <dt>2020</dt><dd>Three <a href="/projects/carving-stop-motion">stop-motion films</a>, each carved from a single block of wood.</dd>
+        <dt>2023</dt><dd>Started at MIT, in AI and math. Joined varsity swim and set the conference record in the 100 butterfly.</dd>
+        <dt>2025</dt><dd>Backend engineering at Contraca, then research on long-term memory in language models.</dd>
+      </dl>
+    </div>
+    <div>
+      <p class="p m"><b>~</b> $ cat now</p>
+      <ul class="now">
+        <li>Practicing <a href="/projects/exploration-belt-making">belts</a> before I commit to one I’d wear every day.</li>
+        <li>This month’s puzzle: <a href="/puzzles">{puzzles[0].title}</a>.</li>
+      </ul>
+      <p class="p m" style="margin-top:26px"><b>~</b> $ ls -t projects | head -3</p>
+      <div id="latest">{latest.map((project) => <ProjectRow project={project} small />)}</div>
+    </div>
+  </section>
+
+  <section class="sec"><Gallery name="bench" photos={bench} /></section>
+</Base>
+<script>
+  import '../scripts/hero';
+</script>

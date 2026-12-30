@@ -1,8 +1,10 @@
 ---
-title: Carving animations (stop-motion wood sculpture)
-description: Maker portfolio piece for MIT—three stop-motion films from a single block each, literature and history as subtractive sculpture. Moby Dick, Holocaust, US History.
+title: Carving films
+description: Three stop-motion films. Each one is a single block of wood, carved away frame by frame.
 date: 2020-06-01
-category: animation
+topic: film
+command: films
+shape: whale
 ---
 
 High school **maker portfolio** work for **MIT application**: stop-motion by carving **one block of wood** per animation. Subtractive process—carving removes material to reveal form—so making the film also destroys the sculpture. By the last frame only the frame sequence and video remain; emphasis stays on process over keeping a physical object.
@@ -25,6 +27,7 @@ Reading of how the novel breaks down **land-anchored** order into **life on the 
 
 <div class="video-embed">
   <iframe
+    loading="lazy"
     src="https://www.youtube.com/embed/njWxFcqGJHM"
     title="Moby Dick carving animation (YouTube)"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -39,6 +42,7 @@ Motifs: child in locker (out of sight, in mind); tank on anvils (war held up by 
 
 <div class="video-embed">
   <iframe
+    loading="lazy"
     src="https://www.youtube.com/embed/LyTxbR2-ktI"
     title="Holocaust carving animation (YouTube)"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -53,6 +57,7 @@ Stack builds from a slave ship through waves and cannon (founding documents as s
 
 <div class="video-embed">
   <iframe
+    loading="lazy"
     src="https://www.youtube.com/embed/36T2C5HjXHQ"
     title="US History carving animation (YouTube)"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

@@ -1,0 +1,13 @@
+---
+interface Props {
+  id: string;
+  hint: string;
+}
+const { id, hint } = Astro.props;
+---
+
+<form class="m sh" id={`${id}-form`}>
+  <label for={id}><b>~</b> $</label>
+  <input id={id} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={hint} />
+</form>
+<p class="m say2" id={`${id}-say`} role="status"></p>

@@ -1,14 +1,9 @@
 ---
-title: Woodworking (misc)
-description: Placeholder for shop projects, small builds, and experiments that do not need their own card yet.
+title: Woodworking
+description: A ball in a cage, a wooden chain, chip carving and other small pieces.
 date: 2026-05-01
-category: woodworking
+topic: wood
+command: woodworking
+shape: cage
+photos: [cage, chip, spoon, chain2, face, cage2, chain, chip2]
 ---
-
-Catch-all for **misc woodwork**: jot tools, lumber, joinery, finish, and photos here until a piece graduates to its own project page.
-
-**Room to fill**
-
-- What you built or are testing
-- Stock dimensions and species
-- Lessons for next time

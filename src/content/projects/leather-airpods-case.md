@@ -1,20 +1,31 @@
 ---
-title: Leather Airpods Case
-description: Snug fit around the charging case, lid movement, edge protection, and optional clip or lanyard attachment points.
+title: AirPods case
+description: A fitted leather shell with a clip, made twice.
 date: 2026-05-01
-category: leatherworking
+topic: leather
+command: airpods
+shape: airpods
 ---
 
-Exploration track for an **AirPods case wrap or slip**: mold or pattern to match your generation’s plastic shell, allowance for hinge motion, and whether the lid stays covered or exposes the seam for charging LED visibility.
+![Dark brown leather AirPods case with cream stitching and a metal clip, held in a hand](../../assets/shop/air2.jpg)
+*The first one, closed, with the clip on.*
 
-**Focus**
+## Getting it to fit
 
-- Fit tolerance (too tight scratches plastic; too loose twists)
-- Closure or retention if not a full wrap
-- Optional D-ring / split ring / hook without blocking wireless charging
+The leather has to follow the plastic shell closely, and the lid still has to open. That makes the hinge side the hard part, because it needs slack that every other edge can’t have.
 
-**Room to fill later**
+> Too tight and it scratches the plastic. Too loose and it twists.
 
-- AirPods generation and case dimensions
-- Pattern sketch or vendor pattern reference
-- Finish photos on the device
+![An unfinished leather shell being shaped by hand at a desk](../../assets/shop/air1.jpg)
+*Shaping the shell, before any stitching.*
+
+## The second version
+
+The first case relied on fit alone to stay shut. The second adds a flap that crosses the seam and closes with a brass snap. The stitched edge and the clip carried over.
+
+> The clip had to go where it wouldn’t block wireless charging.
+
+![A second leather AirPods case with a flap and a brass snap](../../assets/shop/air3.jpg)
+*Version two, with the flap and snap.*
+
+More leather: the [wallets](/projects/exploration-wallet-making) and the [belts](/projects/exploration-belt-making).

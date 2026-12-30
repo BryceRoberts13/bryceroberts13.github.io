@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Thumb from '../../components/Thumb.astro';
+import { puzzles } from '../../data/puzzles';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('puzzles')).filter((n) => !n.data.draft);
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content } = await render(note);
+const puzzle = puzzles.find((p) => p.id === note.data.month);
+---
+
+<Base title={note.data.title} description={note.data.description} section="puzzles">
+  <article class="wood">
+    <div class="top">
+      <div>
+        {puzzle && <p class="p m">{puzzle.month} {puzzle.id.slice(0, 4)}</p>}
+        <h1>{note.data.title}</h1>
+        <p class="lead" style="margin:0">{note.data.description}</p>
+      </div>
+      {puzzle && <Thumb shape={puzzle.shape} cols={46} spin />}
+    </div>
+    {puzzle && <p class="m src">{puzzle.video && <a href={puzzle.video}>short</a>}<a href={puzzle.pdf}>pdf</a>{puzzle.solution && <a href={puzzle.solution}>solution</a>}</p>}
+    <div class="prose"><Content /></div>
+  </article>
+  <p class="more"><a href="/puzzles">All puzzles</a></p>
+</Base>

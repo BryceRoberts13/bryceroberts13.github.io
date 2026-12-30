@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Thumb from '../components/Thumb.astro';
+---
+
+<Base title="Not found" description="There is nothing at this address.">
+  <div class="top wood">
+    <div>
+      <p class="p m"><b>~</b> $ cat this-page</p>
+      <h1>Not found</h1>
+      <p class="lead" style="margin:0">There’s nothing at this address. Try the <a href="/projects">projects</a>, or go <a href="/">home</a>.</p>
+    </div>
+    <Thumb shape="chain" cols={46} spin />
+  </div>
+</Base>

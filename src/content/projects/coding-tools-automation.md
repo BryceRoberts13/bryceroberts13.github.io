@@ -1,15 +1,11 @@
 ---
-title: Small tools & automation
-description: CLIs, local helpers, editor glue, and automation that saves keystrokes or repeated setup steps.
+title: Small tools and automation
+description: Scripts and launchers that save me a few keystrokes, many times a day.
 date: 2026-05-15
-category: coding
+topic: code
+command: tools
+shape: tools
+stub: true
 ---
 
-Placeholder for **small tools**: one-off scripts, keyboard-driven launchers, shell glue, editor macros, filesystem watchers, anything you reach for daily but has not become a polished product.
-
-**Room to fill**
-
-- What pain it removes
-- Language / runtime
-- Install or usage one-liner
-- Source link when public
+Nothing is written up yet. This page will collect the scripts worth sharing.

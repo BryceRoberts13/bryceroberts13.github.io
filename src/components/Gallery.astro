@@ -1,0 +1,28 @@
+---
+/** Photos in justified rows. Visitors change the layout by typing, see scripts/site.ts. */
+import { Picture } from 'astro:assets';
+import Prompt from './Prompt.astro';
+import { shop } from '../data/photos';
+interface Props {
+  name: string;
+  photos: string[];
+}
+const { name, photos } = Astro.props;
+---
+
+<div data-gal={name}>
+  <p class="p m"><b>~</b> $ open {name}/ <i>--layout justified --spacing balanced</i></p>
+  <Prompt id={`c-${name}`} hint="try layout masonry, or help" />
+  <div class="gal">
+    {photos.map((id) => {
+      const { src, caption } = shop[id];
+      const ratio = src.width / src.height;
+      return (
+        <figure data-r={ratio.toFixed(3)} style={`--r:${ratio.toFixed(3)}`}>
+          <Picture src={src} alt={`Photo: ${caption}`} formats={['webp']} widths={[400, 800, src.width]} sizes="(max-width: 820px) 90vw, 440px" loading="lazy" />
+          <figcaption>{caption}</figcaption>
+        </figure>
+      );
+    })}
+  </div>
+</div>

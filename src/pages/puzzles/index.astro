@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Thumb from '../../components/Thumb.astro';
+import { puzzles, puzzleSeries } from '../../data/puzzles';
+
+const notes = (await getCollection('puzzles')).filter((n) => !n.data.draft);
+const ants = puzzles.find((p) => p.id === '2026-12')!;
+const rest = puzzles.filter((p) => p !== ants);
+---
+
+<Base title="Puzzles" section="puzzles" description="A puzzle a month from 3Blue1Brown, MoMath and Peter Winkler.">
+  <div class="wood">
+    <h1>Puzzles</h1>
+    <p class="lead">One a month from <a href={puzzleSeries.note}>3Blue1Brown</a>, <a href={puzzleSeries.mindbenders}>MoMath</a> and Peter Winkler. The puzzles are theirs. {notes.length ? 'The attempts are mine.' : 'The attempts will be mine, once I write some up.'}</p>
+    <section class="ants" aria-labelledby="ants">
+      <div>
+        <p class="p m">{ants.month} {ants.id.slice(0, 4)}</p>
+        <h2 id="ants">{ants.title}</h2>
+        <p>Sixteen ants land on a circle one meter around, each facing a random way. They all walk at one centimeter a second, and when two meet, both turn around.</p>
+        <p>After 100 seconds, what are the odds that <b>the red ant</b> is exactly where it began?</p>
+        <div class="go"><button type="button" id="walk">let them walk</button><button type="button" id="many">run it 100 times</button></div>
+        <p class="m say2" id="antsay" role="status"></p>
+        <p class="m lk">
+          <a href={ants.video}>short</a><a href={ants.pdf}>pdf</a>
+          {notes.filter((n) => n.data.month === ants.id).map((n) => <a href={`/puzzles/${n.id}`}>my attempt</a>)}
+        </p>
+      </div>
+      <div id="ring" role="img" aria-label="Sixteen ants on a circle, drawn in text characters. One is red."><pre class="a0"></pre><pre class="a1"></pre><pre class="a2"></pre></div>
+    </section>
+    <h2 class="grp">More from {puzzleSeries.year}</h2>
+    <div id="months">
+      {rest.map((p) => (
+        <div class="row" id={p.id}>
+          <Thumb shape={p.shape} cols={32} />
+          <div><h3><a href={p.video ?? p.pdf}>{p.title}</a></h3><p>{p.asks}</p></div>
+          <div class="m">
+            <i>{p.month}</i>
+            <span class="lk">
+              {p.video && <a href={p.video} aria-label={`${p.month} short`}>short</a>}
+              <a href={p.pdf} aria-label={`${p.month} pdf`}>pdf</a>
+              {p.solution && <a href={p.solution} aria-label={`${p.month} solution`}>solution</a>}
+              {notes.filter((n) => n.data.month === p.id).map((n) => <a href={`/puzzles/${n.id}`}>my attempt</a>)}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Base>
+<script>
+  import '../../scripts/ants';
+</script>

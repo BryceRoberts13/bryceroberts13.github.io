@@ -1,5 +1,5 @@
 /** Everything shared by all pages: spinning objects, link previews, lights, photo layouts and the prompt. */
-import { $, $$, carving, isLight, paint, projects, still, store, touch, type Project } from './dom';
+import { $, $$, carving, isLight, length, paint, projects, still, store, touch, type Project } from './dom';
 import { hero } from './objects';
 
 /* objects: rows spin on hover, page headers spin all the time */
@@ -55,7 +55,7 @@ function preview(a: HTMLAnchorElement, p: Project) {
   pop.hidden = false;
   paint(th);
   const r = a.getBoundingClientRect(), h = pop.offsetHeight;
-  pop.style.left = Math.max(12, Math.min(innerWidth - 306, r.left)) + scrollX + 'px';
+  pop.style.left = Math.max(12, Math.min(innerWidth - pop.offsetWidth - 16, r.left)) + scrollX + 'px';
   pop.style.top = (r.bottom + h + 14 > innerHeight ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
   spinning = th;
 }
@@ -124,7 +124,10 @@ function gallery(host: HTMLElement) {
   const box = host.querySelector<HTMLElement>('.gal')!, W = host.clientWidth;
   if (!figures.has(host)) figures.set(host, [...box.querySelectorAll<HTMLElement>('figure')]);
   const all = figures.get(host)!, n = all.length, ratio = (f: HTMLElement) => +f.dataset.r!;
-  const small = W < 600, gap = { compact: 4, balanced: small ? 12 : 18, spacious: small ? 26 : 52 }[G.spacing]!;
+  const small = W < 600, row = length(host, '--row'), k = length(host, '--u') || 1;
+  const gap = { compact: 4, balanced: small ? 12 : 18, spacious: small ? 26 : 52 }[G.spacing]! * k;
+  /* on big screens photos grow with the window, up to about the size of the originals */
+  const most = row ? Math.min(900, row * 1.75) : small ? 300 : 430;
   const make = (cls: string, style: string, kids: HTMLElement[]) => {
     const d = document.createElement('div');
     d.className = cls;
@@ -132,12 +135,13 @@ function gallery(host: HTMLElement) {
     d.append(...kids);
     return d;
   };
+  const cap = (c: number) => (row ? `max-width:${c * most}px` : '');
   host.dataset.w = String(W);
   host.querySelector('.p i')!.textContent = `--layout ${G.layout} --spacing ${G.spacing}`;
   box.className = `gal on ${G.layout} ${G.spacing}`;
   all.forEach((f) => (f.style.flex = ''));
   if (G.layout === 'justified') {
-    const sum = all.reduce((s, f) => s + ratio(f), 0), count = Math.max(1, Math.round(sum / (W / (small ? 170 : 270))));
+    const sum = all.reduce((s, f) => s + ratio(f), 0), count = Math.max(1, Math.round(sum / (W / (row || (small ? 170 : 270)))));
     const rows: HTMLElement[][] = Array.from({ length: count }, () => []);
     let s = 0;
     all.forEach((f) => {
@@ -147,21 +151,21 @@ function gallery(host: HTMLElement) {
     });
     box.replaceChildren(
       ...rows.filter((r) => r.length).map((r) => {
-        const wide = Math.min(W, (small ? 300 : 430) * r.reduce((s, f) => s + ratio(f), 0));
+        const wide = Math.min(W, most * r.reduce((s, f) => s + ratio(f), 0));
         return make('just', `gap:${gap}px;margin-bottom:${gap}px;max-width:${wide}px`, r);
       }),
     );
   } else if (G.layout === 'masonry') {
-    const cols = Array.from({ length: Math.min(n, small ? 2 : 3) }, () => ({ h: 0, kids: [] as HTMLElement[] }));
+    const cols = Array.from({ length: Math.min(n, small ? 2 : row ? Math.max(3, Math.round(W / (row * 1.1))) : 3) }, () => ({ h: 0, kids: [] as HTMLElement[] }));
     all.forEach((f) => {
       const c = cols.reduce((x, y) => (y.h < x.h - 0.01 ? y : x));
       c.h += 1 / ratio(f) + 0.12;
       c.kids.push(f);
     });
-    box.replaceChildren(make('cols', `gap:${gap}px`, cols.map((c) => make('', `display:grid;gap:${gap}px`, c.kids))));
+    box.replaceChildren(make('cols', `gap:${gap}px;${cap(cols.length)}`, cols.map((c) => make('', `display:grid;gap:${gap}px`, c.kids))));
   } else {
     const c = Math.min(n, small ? 2 : n < 4 ? 2 : n < 5 ? 3 : 4);
-    box.replaceChildren(make('cell', `gap:${gap}px;grid-template-columns:repeat(${c},minmax(0,1fr))`, all));
+    box.replaceChildren(make('cell', `gap:${gap}px;grid-template-columns:repeat(${c},minmax(0,1fr));${cap(c)}`, all));
   }
 }
 const galleries = () => $$('[data-gal]').forEach(gallery);

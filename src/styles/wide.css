@@ -1,0 +1,68 @@
+/* Large and ultrawide monitors: 1440px and up. Loaded after site.css, and changes nothing below that.
+   --u is one design pixel. It is 1px on a 1440 by 900 screen and grows slowly with whichever of width
+   and height is shorter, so an ultrawide gets the same type as a normal monitor of its height.
+   Type, gaps and rules use --u; pictures grow faster, with the window. */
+@property --u{syntax:"<length>";inherits:true;initial-value:0px}
+/* read by the scripts, which keep their own sizes while these are 0 */
+@property --cell{syntax:"<length>";inherits:true;initial-value:0px} /* height of one drawn character */
+@property --row{syntax:"<length>";inherits:true;initial-value:0px} /* height a row of photos aims for */
+
+@media screen and (min-width:1440px){
+:root{--u:calc(1px + clamp(0px,min((100vw - 1440px)/1900,(100vh - 900px)/2200),.6px));--mono:calc(14*var(--u));--row:max(270px,min(18.75vw,34vh))}
+body{font-size:calc(19*var(--u))}
+.m,time,.p,dt,figcaption,button,.sh input::placeholder,.prose>p:has(>img) em{font-size:var(--mono)}
+.w{max-width:min(84vw,2116*var(--u));padding-inline:calc(58*var(--u))}
+.p{margin-bottom:calc(12*var(--u))}
+button{min-height:calc(40*var(--u));padding:calc(6*var(--u)) calc(13*var(--u))}
+
+/* home: the sculpture takes the height there is */
+.hero{--gap:calc(58*var(--u));gap:var(--gap);min-height:min(94vh,57vw);padding-block:calc(36*var(--u))}
+.hero h1{font-size:min(5.83vw,11.5vh);margin-bottom:calc(18*var(--u))}
+.hero .say{font-size:max(22*var(--u),min(1.3vw,2.2vh));margin-bottom:calc(30*var(--u))}
+.hero .ls{margin-bottom:calc(26*var(--u))}.ls a{padding-block:calc(7*var(--u))}
+#fig{width:100%;max-width:calc((94vh - 200*var(--u))/.947);justify-self:end}
+#stage{--cell:calc(10.5*var(--u))}
+.sh input{font-size:calc(16*var(--u));min-height:calc(44*var(--u))}
+#cap a{font-size:calc(25*var(--u))}
+#bar{gap:calc(14*var(--u))}#bar input{min-height:calc(32*var(--u))}
+.sec{padding-block:calc(64*var(--u))}
+.split{gap:calc(72*var(--u))}
+.split dd,.now li{max-width:34em}
+dl{gap:calc(12*var(--u)) calc(16*var(--u))}
+
+/* inner pages */
+.in{grid-template-columns:calc(200*var(--u)) minmax(0,1fr);gap:calc(72*var(--u));padding-block:calc(44*var(--u)) calc(90*var(--u))}
+aside{top:calc(44*var(--u))}aside>a{font-size:calc(30*var(--u))}nav a{padding-block:calc(6*var(--u))}
+.in h1{font-size:calc(62*var(--u))}
+.lead{font-size:calc(23*var(--u))}
+.grp{font-size:calc(28*var(--u));padding-block:calc(34*var(--u)) calc(8*var(--u))}
+.row{grid-template-columns:calc(176*var(--u)) minmax(0,1fr) auto;gap:calc(8*var(--u)) calc(28*var(--u));padding-block:calc(14*var(--u))}
+.row h3{font-size:calc(25*var(--u))}.th{font-size:calc(8*var(--u))}
+#latest .row{grid-template-columns:calc(126*var(--u)) minmax(0,1fr) auto}#latest .row h3{font-size:calc(22*var(--u))}
+.top{gap:calc(28*var(--u))}.top .th{font-size:calc(11*var(--u))}
+/* lists go two across once each half has room for a whole row */
+#list,#months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,700*var(--u)),1fr));column-gap:calc(60*var(--u))}
+#list>.grp{grid-column:1/-1}
+
+/* text stays at its reading width; the pictures in it don't have to */
+.prose{column-gap:calc(40*var(--u))}
+.prose>h2,.txt h2{font-size:calc(31*var(--u))}.prose>h3{font-size:calc(24*var(--u))}
+.prose>blockquote{font-size:calc(16.5*var(--u))}
+.prose>p:has(>img),.prose>.video-embed{max-width:min(100%,1000*var(--u),1280px)}
+
+/* puzzles */
+.ants{gap:calc(28*var(--u)) calc(44*var(--u))}.ants h2{font-size:calc(34*var(--u))}.ants>div>p{max-width:31em}
+
+/* views of Marin */
+.view{--cell:calc(9*var(--u));height:max(470px,min(60vh,30vw))}
+.view.strip{height:max(260px,min(36vh,16.5vw))}
+
+/* resume */
+.in section:has(>.job),.in section>div:has(>.job){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,620*var(--u)),1fr));column-gap:calc(60*var(--u))}
+.in section:has(.job)>.grp,.in section>div:has(>.job){grid-column:1/-1}
+.job{gap:calc(4*var(--u)) calc(24*var(--u));padding-block:calc(18*var(--u));align-content:start}
+.job h3{font-size:calc(24*var(--u))}.job p,.job ul{max-width:36em}
+
+#pop{width:calc(290*var(--u))}#pop p{font-size:calc(16.5*var(--u))}#pop b{font-size:calc(21*var(--u))}
+footer{padding-block:calc(26*var(--u)) calc(40*var(--u))}
+}

@@ -7,6 +7,9 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const touch = matchMedia('(hover: none)').matches;
 export const isLight = () => document.documentElement.classList.contains('light');
 
+/** A length set in wide.css, or 0 on smaller screens. */
+export const length = (e: HTMLElement, name: string) => parseFloat(getComputedStyle(e).getPropertyValue(name)) || 0;
+
 export function store(key: string, value?: string): string | null {
   try {
     if (value === undefined) return localStorage.getItem(key);

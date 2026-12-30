@@ -20,6 +20,7 @@ npm run preview  # Preview production build
 - **A project:** add a markdown file to `src/content/projects/`. `command` is its name in the prompt, `shape` is its ASCII object, and `photos` lists names from `src/data/photos.ts`. A `>` quote becomes a margin note.
 - **A puzzle attempt:** copy `src/content/puzzles/example.md` and set `draft: false`. New months go in `src/data/puzzles.ts`.
 - **A photo:** put it in `src/assets/shop/` and add it to `src/data/photos.ts`.
+- **Originals:** full-size shop photos and clips live in `originals/`. They stay in git but are not published.
 - **An ASCII object:** add a distance function to `O` in `src/scripts/ascii.ts`, then list it in `src/scripts/objects.ts` to have it carved on the home page.
 
 The site before the 2026 redesign is tagged `site-v1`.

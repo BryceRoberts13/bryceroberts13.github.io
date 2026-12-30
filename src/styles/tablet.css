@@ -5,7 +5,7 @@
  *   1025 to 1180  the desktop sidebar, narrower
  * min-height leaves out phones held sideways.
  */
-@media (min-width:641px) and (max-width:1180px) and (min-height:501px){
+@media screen and (min-width:641px) and (max-width:1180px) and (min-height:501px){
 /* the sculpture's text grid is 58 by 36 below 460px and 88 by 50 above, so its box follows its own width */
 #fig{container-type:inline-size}
 #stage{aspect-ratio:1/.947}
@@ -15,7 +15,7 @@
 .vbar{flex-wrap:nowrap}.vbar p{flex:1 1 0}.vbar button{white-space:nowrap}
 }
 
-@media (min-width:641px) and (max-width:1024px) and (min-height:501px){
+@media screen and (min-width:641px) and (max-width:1024px) and (min-height:501px){
 .in{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:36px 72px}
 aside{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px}
 aside>a{justify-self:start}aside p{margin:4px 0 0}
@@ -47,18 +47,18 @@ aside nav{grid-area:1/2/3/3;justify-self:end;display:flex;flex-wrap:nowrap;gap:0
 }
 
 /* room for margin notes again */
-@media (min-width:740px) and (max-width:1024px) and (min-height:501px){
+@media screen and (min-width:740px) and (max-width:1024px) and (min-height:501px){
 .prose{grid-template-columns:minmax(0,31em) minmax(150px,1fr);gap:0 36px}
 .prose>blockquote{grid-column:2;max-width:16em;padding-left:0}
 }
 
 /* the slider gets its own line, with the frame count and next below */
-@media (min-width:641px) and (max-width:800px) and (min-height:501px){
+@media screen and (min-width:641px) and (max-width:800px) and (min-height:501px){
 #bar{gap:0 14px}#bar input{flex:1 0 100%}#bar button{margin-left:auto}
 }
 
 /* the story across the top, then what's current beside the latest projects */
-@media (min-width:641px) and (max-width:960px) and (min-height:501px){
+@media screen and (min-width:641px) and (max-width:960px) and (min-height:501px){
 .split{grid-template-columns:minmax(0,1fr);gap:44px}
 .split>div+div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;gap:0 36px}
 .split>div+div>.p{margin-top:0!important}
@@ -66,7 +66,7 @@ aside nav{grid-area:1/2/3/3;justify-self:end;display:flex;flex-wrap:nowrap;gap:0
 #latest .row:first-child{padding-top:0}
 }
 
-@media (min-width:1025px) and (max-width:1180px) and (min-height:501px){
+@media screen and (min-width:1025px) and (max-width:1180px) and (min-height:501px){
 .in{grid-template-columns:166px minmax(0,1fr);gap:48px}
 .row{grid-template-columns:160px minmax(0,1fr) auto}.row .th{font-size:7.4px}#latest .row .th{font-size:8px}
 }
@@ -75,7 +75,7 @@ aside nav{grid-area:1/2/3/3;justify-self:end;display:flex;flex-wrap:nowrap;gap:0
  * Touch. Runs past 1180px because an 11 or 13 inch iPad held sideways is 1194
  * to 1376px wide; a coarse pointer keeps it off laptops and desktops.
  */
-@media (min-width:641px) and (max-width:1400px) and (min-height:501px) and (pointer:coarse){
+@media screen and (min-width:641px) and (max-width:1400px) and (min-height:501px) and (pointer:coarse){
 button,#bar input{min-height:44px}button{min-width:44px}
 nav a{padding-block:12px}aside nav{padding-block:4px}
 aside>a{padding-block:7px;margin-block:-7px}
@@ -93,7 +93,7 @@ footer{gap:4px 24px;padding-block:18px 32px}footer a{min-width:44px;padding-bloc
 /* no text selection or image menu while dragging */
 #stage,.view{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 }
-@media (min-width:641px) and (max-width:1024px) and (min-height:501px) and (pointer:coarse){
+@media screen and (min-width:641px) and (max-width:1024px) and (min-height:501px) and (pointer:coarse){
 aside nav{padding:0;margin-bottom:-12px}
 aside nav a{min-width:44px;text-align:center}aside nav a:last-child{text-align:right}
 }

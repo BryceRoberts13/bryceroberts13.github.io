@@ -23,8 +23,8 @@ function size() {
 const fit = ([a, b, c]: number[]) => Math.max(Math.hypot(a, c) / 1.02, b * 0.95 + Math.hypot(a, c) * 0.36) * 1.03;
 
 function carve() {
-  const h = hero[i], p = Math.min(1, frame / END), done = frame >= END, at = new Map<number, string>();
-  chips.forEach((c) => at.set(Math.floor(c.y) * cols + Math.floor(c.x), c.c));
+  const h = hero[i], p = Math.min(1, frame / END), paper = document.documentElement.matches('.print'), done = paper || frame >= END, at = new Map<number, string>();
+  if (!paper) chips.forEach((c) => at.set(Math.floor(c.y) * cols + Math.floor(c.x), c.c));
   const out = draw(O[h.shape], cols, rows, yaw, TILT[h.shape] ?? 0.36, fit(h.block), isLight(), done ? 0 : h.deep * (1 - p) ** 2.1 + 0.004, done ? null : h.block, at);
   layers.forEach((e, k) => (e.textContent = out[k]));
   $('#fr')!.textContent = `frame ${String(Math.floor(frame)).padStart(4, '0')} of ${END}`;

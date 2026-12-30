@@ -16,7 +16,12 @@ import wallet4 from '../assets/shop/wallet4.jpg';
 import wallet5 from '../assets/shop/wallet5.jpg';
 import belt from '../assets/shop/belt.jpg';
 import belt2 from '../assets/shop/belt2.jpg';
-import trail from '../assets/marin/trail.jpg';
+import redwoods from '../assets/marin/redwoods.jpg';
+import walk from '../assets/marin/walk.jpg';
+import canopy from '../assets/marin/canopy.jpg';
+import headlands from '../assets/marin/headlands.jpg';
+import pair from '../assets/marin/pair.jpg';
+import creek from '../assets/marin/creek.jpg';
 import bridge from '../assets/marin/bridge.jpg';
 import up from '../assets/marin/up.jpg';
 import tunnel from '../assets/marin/tunnel.jpg';
@@ -48,20 +53,102 @@ export const shop: Record<string, { src: ImageMetadata; caption: string }> = {
 export const bench = ['cage', 'glasses', 'chip', 'chain', 'roll', 'face', 'wallet', 'belt'];
 
 /**
- * Views of Marin for the garden, all from Wikimedia Commons under free licences.
+ * Views of Marin for the garden. Ones with `by`, `license` and `page` are from
+ * Wikimedia Commons under free licences; leave those out for your own photos.
  * `fog` is how much drifts through, `low` how far down it settles (0 top, 1 bottom).
  */
-export const views: { src: ImageMetadata; place: string; alt: string; fog: number; low: number; pos: string; by: string; license: string; page: string }[] = [
+export const views: { src: ImageMetadata; place: string; alt: string; fog: number; low: number; pos: string; by?: string; license?: string; page?: string }[] = [
   {
-    src: trail,
-    place: 'Muir Woods.',
-    alt: 'Redwoods beside the trail in Muir Woods',
-    fog: 0.45,
-    low: 0.75,
+    src: walk,
+    place: 'Walking the Golden Gate.',
+    alt: 'The walkway of the Golden Gate Bridge leading to its tower, with the headlands in fog',
+    fog: 0.4,
+    low: 0.8,
+    pos: '50% 55%',
+  },
+  {
+    src: redwoods,
+    place: 'Redwood trail.',
+    alt: 'A dirt trail climbing through leaning redwoods',
+    fog: 0.4,
+    low: 0.8,
     pos: '50% 60%',
-    by: 'Mike McBey',
+  },
+  {
+    src: tunnel,
+    place: 'The cypress tunnel, Point Reyes.',
+    alt: 'A road running through a tunnel of cypress trees',
+    fog: 0.5,
+    low: 0.8,
+    pos: '50% 60%',
+    by: 'John D.',
     license: 'CC BY 2.0',
-    page: "https://commons.wikimedia.org/wiki/File:Muir_Woods_(50177462493).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Cypress_tree_tunnel_-_Point_Rayes.jpg",
+  },
+  {
+    src: canopy,
+    place: 'Redwoods, looking up.',
+    alt: 'Looking straight up at a ring of redwoods',
+    fog: 0.0,
+    low: 0.7,
+    pos: '50% 50%',
+  },
+  {
+    src: tam,
+    place: 'Mount Tamalpais.',
+    alt: 'Runners in silhouette on a ridge of Mount Tamalpais at sunset',
+    fog: 0.0,
+    low: 0.8,
+    pos: '50% 55%',
+    by: 'Todd Diemer',
+    license: 'CC0',
+    page: "https://commons.wikimedia.org/wiki/File:Running_down_Mount_Tamalpais_in_gold_(Unsplash).jpg",
+  },
+  {
+    src: headlands,
+    place: 'The Golden Gate from the hillside.',
+    alt: 'The Golden Gate Bridge tower rising behind a green hillside',
+    fog: 0.4,
+    low: 0.8,
+    pos: '50% 30%',
+  },
+  {
+    src: grove,
+    place: 'Muir Woods, burn scars.',
+    alt: 'Three old redwood trunks, one scarred by fire',
+    fog: 0.4,
+    low: 0.85,
+    pos: '50% 60%',
+    by: 'Nagarjun',
+    license: 'CC BY 2.0',
+    page: "https://commons.wikimedia.org/wiki/File:Evidence_of_forest_fire.jpg",
+  },
+  {
+    src: pair,
+    place: 'Between two redwoods.',
+    alt: 'Two people standing between two giant redwoods',
+    fog: 0.0,
+    low: 0.8,
+    pos: '50% 70%',
+  },
+  {
+    src: lighthouse,
+    place: 'Point Reyes Lighthouse.',
+    alt: 'The Point Reyes lighthouse on its cliff above a sea of fog',
+    fog: 0.3,
+    low: 0.8,
+    pos: '50% 55%',
+    by: 'Emily Mathews',
+    license: 'CC BY 2.0',
+    page: "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_(22634080696).jpg",
+  },
+  {
+    src: creek,
+    place: 'Redwood creek.',
+    alt: 'A trail beside a rocky creek under redwoods',
+    fog: 0.3,
+    low: 0.85,
+    pos: '50% 60%',
   },
   {
     src: bridge,
@@ -84,49 +171,5 @@ export const views: { src: ImageMetadata; place: string; alt: string; fog: numbe
     by: 'Almondox',
     license: 'CC BY 3.0',
     page: "https://commons.wikimedia.org/wiki/File:Marin_County,_CA,_USA_-_panoramio_(60).jpg",
-  },
-  {
-    src: tunnel,
-    place: 'The cypress tunnel, Point Reyes.',
-    alt: 'A road running through a tunnel of cypress trees',
-    fog: 0.5,
-    low: 0.8,
-    pos: '50% 60%',
-    by: 'John D.',
-    license: 'CC BY 2.0',
-    page: "https://commons.wikimedia.org/wiki/File:Cypress_tree_tunnel_-_Point_Rayes.jpg",
-  },
-  {
-    src: tam,
-    place: 'Mount Tamalpais.',
-    alt: 'Runners in silhouette on a ridge of Mount Tamalpais at sunset',
-    fog: 0.0,
-    low: 0.8,
-    pos: '50% 55%',
-    by: 'Todd Diemer',
-    license: 'CC0',
-    page: "https://commons.wikimedia.org/wiki/File:Running_down_Mount_Tamalpais_in_gold_(Unsplash).jpg",
-  },
-  {
-    src: grove,
-    place: 'Muir Woods, burn scars.',
-    alt: 'Three old redwood trunks, one scarred by fire',
-    fog: 0.4,
-    low: 0.85,
-    pos: '50% 60%',
-    by: 'Nagarjun',
-    license: 'CC BY 2.0',
-    page: "https://commons.wikimedia.org/wiki/File:Evidence_of_forest_fire.jpg",
-  },
-  {
-    src: lighthouse,
-    place: 'Point Reyes Lighthouse.',
-    alt: 'The Point Reyes lighthouse on its cliff above a sea of fog',
-    fog: 0.3,
-    low: 0.8,
-    pos: '50% 55%',
-    by: 'Emily Mathews',
-    license: 'CC BY 2.0',
-    page: "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_(22634080696).jpg",
   },
 ];

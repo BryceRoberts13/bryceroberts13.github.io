@@ -17,7 +17,7 @@ const first = list[start ?? 0];
   <noscript><img src={first.src} alt={first.alt} /></noscript>
 </div>
 <div class="vbar m">
-  <p class="credit"><b>{first.place}</b> Photo: <a href={first.page}>{first.by}</a>, {first.license}</p>
+  <p class="credit"><b>{first.place}</b> {first.by ? <>Photo: <a href={first.page}>{first.by}</a>, {first.license}</> : 'My photo.'}</p>
   {!strip && <button type="button" data-view="next">next view</button>}
   <button type="button" data-view="photo" aria-pressed="false">show the photo</button>
 </div>

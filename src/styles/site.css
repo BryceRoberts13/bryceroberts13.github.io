@@ -1,5 +1,5 @@
 html{--bg:#15130f;--ink:#efe8d9;--soft:#a79d89;--line:#38332a;--lift:#1f1c16;--wood:#dfb56b;--leather:#d98a5f;--code:#98be8d;--film:#8fb0d1;color-scheme:dark}
-html.light{--bg:#e9e7df;--ink:#1c1a15;--soft:#645d4f;--line:#c6c1b3;--lift:#dfdcd1;--wood:#80560c;--leather:#9a4320;--code:#33652a;--film:#2b5682;color-scheme:light}
+html.light{--bg:#dfd5c1;--ink:#211b12;--soft:#5b503e;--line:#bbae94;--lift:#d4c9b2;--wood:#704808;--leather:#8a3a1a;--code:#305a26;--film:#2b4f74;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip}
 .m,pre,input,button,time{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}

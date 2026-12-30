@@ -1,10 +1,25 @@
 /** Everything shared by all pages: spinning objects, link previews, lights, photo layouts and the prompt. */
-import { $, $$, carving, isLight, paint, projects, still, store, type Project } from './dom';
+import { $, $$, carving, isLight, length, paint, projects, still, store, touch, type Project } from './dom';
 import { hero } from './objects';
 
 /* objects: rows spin on hover, page headers spin all the time */
 let spinning: HTMLElement | null = null;
-const row = (e: Event) => (spinning = (e.target as Element).closest?.('.row')?.querySelector<HTMLElement>('.th') ?? null);
+const tablet = matchMedia('(min-width: 641px) and (max-width: 1400px) and (min-height: 501px) and (pointer: coarse)');
+const row = (e: Event) => {
+  if (tablet.matches && (e as PointerEvent).pointerType === 'touch') return;
+  spinning = (e.target as Element).closest?.('.row')?.querySelector<HTMLElement>('.th') ?? null;
+};
+/* nothing hovers on a tablet, so the row nearest the middle of the screen spins */
+const inRows = $$('.row .th');
+function middle() {
+  let best = innerHeight * 0.4, found: HTMLElement | null = null;
+  for (const e of inRows) {
+    if (!e.isConnected) continue;
+    const r = e.getBoundingClientRect(), off = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+    if (off < best) (best = off), (found = e);
+  }
+  return found;
+}
 document.addEventListener('pointerover', row);
 document.addEventListener('focusin', row);
 if (!still) {
@@ -15,7 +30,8 @@ if (!still) {
     if (t - last < 66) return;
     const dt = Math.min(0.2, (t - last) / 1000);
     last = t;
-    if (spinning?.isConnected) paint(spinning, (yaw += dt * 1.5));
+    const now = spinning?.isConnected ? spinning : tablet.matches ? middle() : null;
+    if (now) paint(now, (yaw += dt * 1.5));
     always.forEach((e) => {
       const r = e.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) paint(e, t / 2600);
@@ -39,7 +55,7 @@ function preview(a: HTMLAnchorElement, p: Project) {
   pop.hidden = false;
   paint(th);
   const r = a.getBoundingClientRect(), h = pop.offsetHeight;
-  pop.style.left = Math.max(12, Math.min(innerWidth - 306, r.left)) + scrollX + 'px';
+  pop.style.left = Math.max(12, Math.min(innerWidth - pop.offsetWidth - 16, r.left)) + scrollX + 'px';
   pop.style.top = (r.bottom + h + 14 > innerHeight ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
   spinning = th;
 }
@@ -50,15 +66,20 @@ const hide = () => {
 $$<HTMLAnchorElement>('main a[href^="/projects/"]').forEach((a) => {
   const p = projects.find((p) => p.url === a.getAttribute('href')?.replace(/\/$/, ''));
   if (!p || a.closest('.row, .more, #cap')) return;
-  a.addEventListener('mouseenter', () => preview(a, p));
-  a.addEventListener('focus', () => preview(a, p));
-  a.addEventListener('mouseleave', hide);
+  /* not on touch: it would cover the page the tap is opening, and iOS can spend the first tap on it */
+  a.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && preview(a, p));
+  a.addEventListener('focus', () => a.matches(':focus-visible') && preview(a, p));
+  a.addEventListener('pointerleave', hide);
   a.addEventListener('blur', hide);
 });
 
 /* lights */
 const button = $('#theme')!;
-const label = () => (button.textContent = isLight() ? 'lights off' : 'lights on');
+const label = () => {
+  button.textContent = isLight() ? 'lights off' : 'lights on';
+  /* colours the browser's own bars on phones */
+  $<HTMLMetaElement>('meta[name=theme-color]')!.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+};
 function lights(on = !isLight()) {
   document.documentElement.classList.toggle('light', on);
   store('br-lights', on ? 'on' : 'off');
@@ -69,6 +90,25 @@ function lights(on = !isLight()) {
 label();
 button.onclick = () => lights();
 if (isLight()) $$('.th').forEach((e) => paint(e));
+
+/* hidden themes: the colours are in styles/themes.css, and only "ls -a" gives them away */
+const THEMES = ['gruvbox', 'everforest', 'rosepine', 'catppuccin', 'nord', 'dracula'];
+function theme(name: string) {
+  const root = document.documentElement;
+  if (['off', 'none', 'default', 'reset'].includes(name)) {
+    delete root.dataset.theme;
+    store('br-theme', '');
+    label();
+    return 'theme: back to normal';
+  }
+  /* the start of a name is enough: nobody can spell catppuccin */
+  const pick = name && THEMES.find((t) => t.startsWith(name));
+  if (!pick) return `${THEMES.join(', ')}\ntheme nord   to try one\ntheme off    to go back`;
+  root.dataset.theme = pick;
+  store('br-theme', pick);
+  label();
+  return `theme: ${pick}`;
+}
 
 /* photo layouts */
 const OPT = { layout: ['justified', 'masonry', 'grid', 'contained'], spacing: ['balanced', 'compact', 'spacious'] };
@@ -84,7 +124,10 @@ function gallery(host: HTMLElement) {
   const box = host.querySelector<HTMLElement>('.gal')!, W = host.clientWidth;
   if (!figures.has(host)) figures.set(host, [...box.querySelectorAll<HTMLElement>('figure')]);
   const all = figures.get(host)!, n = all.length, ratio = (f: HTMLElement) => +f.dataset.r!;
-  const small = W < 600, gap = { compact: 4, balanced: small ? 12 : 18, spacious: small ? 26 : 52 }[G.spacing]!;
+  const small = W < 600, row = length(host, '--row'), k = length(host, '--u') || 1;
+  const gap = { compact: 4, balanced: small ? 12 : 18, spacious: small ? 26 : 52 }[G.spacing]! * k;
+  /* on big screens photos grow with the window, up to about the size of the originals */
+  const most = row ? Math.min(900, row * 1.75) : small ? 300 : 430;
   const make = (cls: string, style: string, kids: HTMLElement[]) => {
     const d = document.createElement('div');
     d.className = cls;
@@ -92,12 +135,13 @@ function gallery(host: HTMLElement) {
     d.append(...kids);
     return d;
   };
+  const cap = (c: number) => (row ? `max-width:${c * most}px` : '');
   host.dataset.w = String(W);
   host.querySelector('.p i')!.textContent = `--layout ${G.layout} --spacing ${G.spacing}`;
   box.className = `gal on ${G.layout} ${G.spacing}`;
   all.forEach((f) => (f.style.flex = ''));
   if (G.layout === 'justified') {
-    const sum = all.reduce((s, f) => s + ratio(f), 0), count = Math.max(1, Math.round(sum / (W / (small ? 170 : 270))));
+    const sum = all.reduce((s, f) => s + ratio(f), 0), count = Math.max(1, Math.round(sum / (W / (row || (small ? 170 : 270)))));
     const rows: HTMLElement[][] = Array.from({ length: count }, () => []);
     let s = 0;
     all.forEach((f) => {
@@ -107,21 +151,21 @@ function gallery(host: HTMLElement) {
     });
     box.replaceChildren(
       ...rows.filter((r) => r.length).map((r) => {
-        const wide = Math.min(W, (small ? 300 : 430) * r.reduce((s, f) => s + ratio(f), 0));
+        const wide = Math.min(W, most * r.reduce((s, f) => s + ratio(f), 0));
         return make('just', `gap:${gap}px;margin-bottom:${gap}px;max-width:${wide}px`, r);
       }),
     );
   } else if (G.layout === 'masonry') {
-    const cols = Array.from({ length: Math.min(n, small ? 2 : 3) }, () => ({ h: 0, kids: [] as HTMLElement[] }));
+    const cols = Array.from({ length: Math.min(n, small ? 2 : row ? Math.max(3, Math.round(W / (row * 1.1))) : 3) }, () => ({ h: 0, kids: [] as HTMLElement[] }));
     all.forEach((f) => {
       const c = cols.reduce((x, y) => (y.h < x.h - 0.01 ? y : x));
       c.h += 1 / ratio(f) + 0.12;
       c.kids.push(f);
     });
-    box.replaceChildren(make('cols', `gap:${gap}px`, cols.map((c) => make('', `display:grid;gap:${gap}px`, c.kids))));
+    box.replaceChildren(make('cols', `gap:${gap}px;${cap(cols.length)}`, cols.map((c) => make('', `display:grid;gap:${gap}px`, c.kids))));
   } else {
     const c = Math.min(n, small ? 2 : n < 4 ? 2 : n < 5 ? 3 : 4);
-    box.replaceChildren(make('cell', `gap:${gap}px;grid-template-columns:repeat(${c},minmax(0,1fr))`, all));
+    box.replaceChildren(make('cell', `gap:${gap}px;grid-template-columns:repeat(${c},minmax(0,1fr));${cap(c)}`, all));
   }
 }
 const galleries = () => $$('[data-gal]').forEach(gallery);
@@ -132,6 +176,8 @@ addEventListener('resize', () => $$('[data-gal]').forEach((h) => +h.dataset.w! !
 const PAGES: Record<string, string> = { home: '/', projects: '/projects', garden: '/garden', puzzles: '/puzzles', resume: '/resume' };
 const go = (url: string) => void (location.href = url);
 const near = (e: HTMLElement) => {
+  /* put the on-screen keyboard away so the result is visible */
+  if (touch) (document.activeElement as HTMLElement | null)?.blur();
   const r = e.getBoundingClientRect();
   if (r.top < 0 || r.top > innerHeight - 160) e.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
 };
@@ -160,6 +206,9 @@ const SAY: Record<string, () => string> = {
 };
 function run(words: string[]): string | void {
   const [c, d = ''] = words;
+  if (c === 'theme' || c === 'themes') return theme(words.slice(1).join(''));
+  if (d === 'themes' && ['ls', 'cd', 'cat', 'open'].includes(c)) return theme('');
+  if (c === 'ls' && ['a', 'la', 'al'].includes(d)) return `.themes/  ${SAY.ls()}`;
   if (['cd', 'open', 'cat'].includes(c)) {
     const to = Object.hasOwn(PAGES, d) ? PAGES[d] : projects.find((p) => p.name === d)?.url;
     if (to) return go(to);
@@ -190,7 +239,14 @@ document.addEventListener('submit', (e) => {
   const input = form.querySelector('input')!;
   const words = input.value.toLowerCase().split(/[\s=]+/).map((w) => w.replace(/\W/g, '')).filter(Boolean);
   input.value = '';
-  if (words.length) form.nextElementSibling!.textContent = run(words) ?? '';
+  if (!words.length) return;
+  /* put an on-screen keyboard away first, it covers the answer and the photos */
+  const screen = visualViewport;
+  if (screen && screen.height * screen.scale < document.documentElement.clientHeight - 150) input.blur();
+  const out = form.nextElementSibling!, text = run(words) ?? '';
+  out.textContent = text;
+  /* tables of commands shrink to fit a phone instead of wrapping */
+  out.classList.toggle('long', text.split('\n').some((l) => l.length > 38) && text.includes('\n'));
 });
 addEventListener('keydown', (e) => {
   if (e.key !== '/' || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test((e.target as Element).tagName)) return;
@@ -200,4 +256,6 @@ addEventListener('keydown', (e) => {
   if (input) input.focus();
   else go('/#cmd');
 });
+/* no / key to mention on a touch screen */
+if (touch) $('#cmd')?.setAttribute('placeholder', 'type help');
 if (location.hash === '#cmd') $('#cmd')?.focus();

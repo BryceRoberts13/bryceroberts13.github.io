@@ -4,7 +4,7 @@
  * only with the names swapped. So the paths are plain straight walks, and each
  * ant keeps its place in line. Time is in laps: 1 lap is 100 seconds.
  */
-import { $, still } from './dom';
+import { $, length, still } from './dom';
 
 type Ant = [place: number, way: number];
 const N = 16, COLS = 64, ROWS = 38, R = 16, TURN = 2 * Math.PI;
@@ -26,7 +26,7 @@ function miss(from = ants) {
 function draw() {
   const w = ring.clientWidth;
   if (!w) return;
-  ring.style.fontSize = Math.min(w, 520) / (COLS * 0.6) + 'px';
+  ring.style.fontSize = Math.min(w, 520 * (length(ring, '--u') || 1)) / (COLS * 0.6) + 'px';
   const text = layers.map(() => Array.from({ length: ROWS }, () => Array<string>(COLS).fill(' ')));
   const put = (layer: number, p: number, r: number, c: string) => {
     const a = p * TURN, x = Math.round(COLS / 2 + (r * Math.sin(a)) / 0.6 - 0.5), y = Math.round(ROWS / 2 - r * Math.cos(a) - 0.5);

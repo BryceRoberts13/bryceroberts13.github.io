@@ -1,6 +1,12 @@
 ---
 import '../styles/site.css';
+import '../styles/themes.css';
+import '../styles/phone.css';
+import '../styles/tablet.css';
+import '../styles/wide.css';
+import '../styles/print.css';
 import { getCollection } from 'astro:content';
+import Paper from '../components/Paper.astro';
 import { site } from '../data/site';
 import { topics } from '../data/projects';
 
@@ -32,11 +38,19 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15130f" />
     <title>{full}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    {/* what a shared link shows in messages */}
+    <meta property="og:image" content={new URL('/preview.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:alt" content="A wooden ball in a cage, drawn in text characters" />
+    <meta name="twitter:card" content="summary" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" href="/favicon.ico" />
@@ -46,11 +60,14 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
     <script is:inline>
       try {
         if (localStorage.getItem('br-lights') === 'on') document.documentElement.classList.add('light');
+        const theme = localStorage.getItem('br-theme');
+        if (theme) document.documentElement.dataset.theme = theme;
       } catch (_) {}
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <Paper section={section} />
     {home ? (
       <main id="main" class="w"><slot /></main>
     ) : (
@@ -76,6 +93,7 @@ const projects = (await getCollection('projects')).map(({ id, data }) => ({
     <script type="application/json" id="projects-data" set:html={JSON.stringify(projects).replace(/</g, '\\u003c')} />
     <script>
       import '../scripts/site';
+      import '../scripts/print';
     </script>
   </body>
 </html>

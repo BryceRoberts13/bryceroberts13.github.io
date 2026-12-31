@@ -10,7 +10,7 @@ github: https://github.com/BryceRoberts13/dotfiles
 
 This is what my Mac runs as of December 2026. The [old version of this page](/projects/coding-personal-config-rice) says AeroSpace, Fish and nix-darwin. None of those are running now.
 
-It all still lives in `~/.config`, as one git repo. There's a [public copy](https://github.com/BryceRoberts13/dotfiles), which is from before I added the themes. A `bootstrap.sh` backs up whatever is on a new machine and links the repo into place.
+It all still lives in `~/.config`, as one git repo. There's a [public copy](https://github.com/BryceRoberts13/dotfiles) with install steps. A `bootstrap.sh` backs up whatever is on a new machine and links the repo into place.
 
 <figure class="film">
 <video src="/rice-tour.mp4" poster="/rice-tour.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="A 45-second tour of the desktop: a new terminal, Neovim, Yazi, btop, this site in Chrome, Spotify with a visualizer, and moving a window while zoomed out"></video>

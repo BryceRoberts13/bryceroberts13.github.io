@@ -110,9 +110,12 @@ main{min-width:0}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:1
 .prose>p:has(>img){grid-column:1/-1;margin-block:16px 26px;max-width:760px}.prose img{width:100%;height:auto;display:block}
 .prose>p:has(>img) em{display:block;margin-top:8px;color:var(--soft);font:normal 14px/1.45 "IBM Plex Mono",monospace}
 .prose>blockquote{grid-column:2;margin:0 0 18px;align-self:start;max-width:16em;color:var(--soft);font-size:16.5px;line-height:1.42;border-top:1px solid var(--line);padding-top:8px}.prose>blockquote p{margin:0}
+.prose>.film{grid-column:1/-1;max-width:980px;margin:10px 0 30px}.film video{display:block;width:100%;height:auto;aspect-ratio:1512/982;background:var(--lift)}
+.prose>.chapters{grid-column:1/-1;max-width:980px;list-style:none;padding:0;margin:-14px 0 26px;display:flex;flex-wrap:wrap;gap:4px 24px}.prose .chapters li{margin:0}
+.chapters button{font:14px/1.9 "IBM Plex Mono",monospace;color:var(--c,var(--ink));background:none;border:0;padding:0 4px 0 0;cursor:pointer}.chapters button:hover{text-decoration:underline;text-underline-offset:4px}
 .prose>.video-embed{grid-column:1/-1;max-width:760px}.video-embed{aspect-ratio:16/9;background:var(--lift)}.video-embed iframe{width:100%;height:100%;border:0;display:block}
 .src{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 22px}
-.prose>pre{font-size:14px;line-height:1.4;overflow-x:auto;user-select:text;margin:4px 0 24px}.prose>pre.cool{padding:16px 18px;justify-self:start;max-width:100%}
+.prose>pre{font-size:14px;line-height:1.4;overflow-x:auto;user-select:text;margin:4px 0 24px}
 .old{border:1px solid var(--line);background:var(--lift);padding:12px 16px;margin:0 0 26px;max-width:42em}
 /* views of Marin */
 .view{position:relative;height:clamp(300px,44vw,470px);overflow:hidden;background:#15130f;margin:22px 0 10px;touch-action:pan-y}

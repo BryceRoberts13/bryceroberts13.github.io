@@ -1,10 +1,11 @@
 ---
-title: Config and rice
+title: Config and rice (old)
 description: Neovim, tiling windows, tmux and a custom keyboard.
 date: 2026-05-14
 topic: code
-command: rice
+command: oldrice
 shape: rice
+replacedBy: config-and-rice
 ---
 
 This is the **current stack** behind day-to-day work: same ideas that show up in my vault as “personal OS” and tooling notes, but grounded in what is actually checked into config.

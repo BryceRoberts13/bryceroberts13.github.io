@@ -40,19 +40,19 @@ export const interests: readonly Interest[] = [
       'Telescope, Treesitter, Harpoon, Neo-tree, fugitive, undotree, and lualine.',
       'Obsidian.nvim, render-markdown, and image.nvim so notes stay in the editor.',
       'vim-tmux-navigator, with Catppuccin as the color scheme.',
-      'Still open: a Cmd+Delete-style line kill, and a short motion cheat sheet.',
+      'Still open: a short motion cheat sheet.',
     ],
     pieces: [
       {
-        projectId: 'coding-personal-config-rice',
+        projectId: 'config-and-rice',
         summary:
-          'How Neovim sits next to AeroSpace, Fish, Ghostty, Alacritty, and tmux, including the keyboard layer (QMK and Karabiner) around it.',
+          'How Neovim sits next to OmniWM, zsh, Ghostty and tmux, including the Karabiner keyboard layer around it.',
       },
     ],
     links: [
       {
         label: 'Config repo',
-        href: 'https://github.com/BryceRoberts13/config',
+        href: 'https://github.com/BryceRoberts13/dotfiles',
       },
     ],
   },

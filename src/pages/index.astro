@@ -8,7 +8,7 @@ import { bench } from '../data/photos';
 import { puzzles } from '../data/puzzles';
 
 const latest = (await getCollection('projects'))
-  .filter((p) => !p.data.stub)
+  .filter((p) => !p.data.stub && !p.data.replacedBy)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---

@@ -1,4 +1,4 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const aboutCollection = defineCollection({
@@ -22,6 +22,8 @@ const projectsCollection = defineCollection({
     github: z.string().url().optional(),
     /** Nothing written yet, so keep it out of the latest list */
     stub: z.boolean().default(false),
+    /** Id of the project that took over. This one moves to the archive and says so. */
+    replacedBy: reference('projects').optional(),
   })
 });
 

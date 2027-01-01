@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import '../styles/darkroom.css';
 import Base from '../layouts/Base.astro';
 import Gallery from '../components/Gallery.astro';
 import ProjectRow from '../components/ProjectRow.astro';
@@ -32,6 +33,7 @@ const latest = (await getCollection('projects'))
       <div id="stage" role="img" aria-label="A block of wood on a turntable being carved into an object, drawn in text characters"><pre class="r0"></pre><pre class="r1"></pre><pre class="r2"></pre></div>
       <p id="cap"><a id="what" href="/projects">Projects</a><span class="m" id="obj"></span></p>
       <div id="bar" class="m"><input id="scrub" type="range" min="0" max="1400" value="0" aria-label="Carving frame" /><span id="fr"></span><button type="button" id="next">next</button></div>
+      <p id="swept" class="m" role="status" hidden></p>
     </div>
   </section>
 

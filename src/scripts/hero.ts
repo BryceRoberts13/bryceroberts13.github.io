@@ -8,6 +8,7 @@ const stage = $('#stage')!, layers = [...stage.children] as HTMLElement[], scrub
 let i = (Math.floor(+(store(KEY) ?? 0)) || 0) % hero.length;
 let frame = still ? END : 380, hold = 0, yaw = hero[i].yaw ?? 0.6, cols = 88, rows = 50, manual = false, seen = true;
 let drag: { x: number; yaw: number } | null = null;
+let resting = false;
 let chips: { x: number; y: number; v: number; h: number; c: string }[] = [];
 
 function size() {
@@ -23,6 +24,7 @@ function size() {
 const fit = ([a, b, c]: number[]) => Math.max(Math.hypot(a, c) / 1.02, b * 0.95 + Math.hypot(a, c) * 0.36) * 1.03;
 
 function carve() {
+  if (resting) return;
   const h = hero[i], p = Math.min(1, frame / END), paper = document.documentElement.matches('.print'), done = paper || frame >= END, at = new Map<number, string>();
   if (!paper) chips.forEach((c) => at.set(Math.floor(c.y) * cols + Math.floor(c.x), c.c));
   const out = draw(O[h.shape], cols, rows, yaw, TILT[h.shape] ?? 0.36, fit(h.block), isLight(), done ? 0 : h.deep * (1 - p) ** 2.1 + 0.004, done ? null : h.block, at);
@@ -47,8 +49,30 @@ function pick(n: number) {
   chips = [];
   caption();
   carve();
+  carving.drop?.();
 }
 carving.pick = pick;
+const down = () => chips.filter((c) => c.y >= rows - 1.2).length;
+carving.take = () => {
+  /* nothing falls when motion is off, or while typing on a phone has scrolled the carving away, so there is always a little to find */
+  if (still || !seen) return 3;
+  const n = Math.min(4, down());
+  chips = chips.filter((c) => c.y < rows - 1.2);
+  return n;
+};
+carving.rest = (on) => {
+  resting = on;
+  drag = null;
+  if (on) layers.forEach((e) => (e.textContent = ''));
+  else {
+    caption();
+    carve();
+  }
+};
+carving.figure = () => {
+  const h = hero[i], p = Math.min(1, frame / END);
+  return { shape: h.shape, block: h.block, k: p >= 1 ? 0 : h.deep * (1 - p) ** 2.1 + 0.004, yaw, tilt: TILT[h.shape] ?? 0.36, zoom: fit(h.block), cols, rows };
+};
 
 scrub.oninput = () => {
   manual = true;
@@ -62,7 +86,7 @@ scrub.onchange = () => {
 };
 $('#next')!.onclick = () => pick(i + 1);
 stage.onpointerdown = (e) => {
-  if (e.button) return;
+  if (e.button || resting) return;
   drag = { x: e.clientX, yaw };
   stage.setPointerCapture(e.pointerId);
 };
@@ -72,7 +96,12 @@ stage.onpointermove = (e) => {
   if (still) carve();
 };
 stage.onpointerup = (e) => {
-  if (drag && Math.abs(e.clientX - drag.x) < 5) location.href = link.href;
+  if (drag && Math.abs(e.clientX - drag.x) < 5) {
+    /* a click on the pile sweeps it; anywhere else opens the project */
+    const r = stage.getBoundingClientRect();
+    if ((e.clientY - r.top) / r.height > 0.92 && down()) carving.sweep?.();
+    else location.href = link.href;
+  }
   drag = null;
 };
 stage.onpointercancel = () => (drag = null);
@@ -83,7 +112,7 @@ function tick(t: number) {
   if (t - last < 66) return;
   const dt = Math.min(0.2, (t - last) / 1000);
   last = t;
-  if (!seen) return;
+  if (!seen || resting) return;
   if (!drag) yaw += dt * 0.45;
   if (!manual) {
     if (frame < END) {

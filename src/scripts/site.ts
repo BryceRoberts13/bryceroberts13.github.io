@@ -1,5 +1,6 @@
 /** Everything shared by all pages: spinning objects, link previews, lights, photo layouts and the prompt. */
 import { $, $$, carving, isLight, length, paint, projects, still, store, touch, type Project } from './dom';
+import { DOOR, load, save } from './dark';
 import { hero } from './objects';
 
 /* objects: rows spin on hover, page headers spin all the time */
@@ -173,6 +174,37 @@ const galleries = () => $$('[data-gal]').forEach(gallery);
 galleries();
 addEventListener('resize', () => $$('[data-gal]').forEach((h) => +h.dataset.w! !== h.clientWidth && gallery(h)));
 
+/* the shavings on the home page, and what is behind them */
+function door() {
+  const ls = $('.hero .ls'), { open, looked } = load();
+  $('#door')?.remove();
+  if (!ls || !open) return;
+  const li = document.createElement('li'), a = document.createElement('a'), name = document.createElement('span'), text = document.createElement('span');
+  li.id = 'door';
+  a.href = looked ? '/#darkroom' : '/#look';
+  name.className = 'm';
+  name.textContent = 'darkroom/';
+  text.textContent = looked ? 'a door, with a light under it' : 'was that always there?';
+  a.append(name, text);
+  li.append(a);
+  ls.append(li);
+}
+door();
+carving.sweep = () => {
+  if (!carving.take) return 'nothing to sweep in here.';
+  const n = carving.take(), dark = load(), was = dark.open;
+  if (!n) return 'the floor’s clean. give it a second.';
+  dark.shavings += n;
+  dark.open ||= dark.shavings >= DOOR;
+  save(dark);
+  door();
+  const text = `shavings: ${dark.shavings}` + (dark.open && !was ? '\nthere’s a door behind the pile. try ls' : '');
+  const tally = $('#swept')!;
+  tally.hidden = false;
+  tally.textContent = text.replace('\n', '. ');
+  return text;
+};
+
 /* the prompt */
 const PAGES: Record<string, string> = { home: '/', projects: '/projects', garden: '/garden', puzzles: '/puzzles', resume: '/resume' };
 const go = (url: string) => void (location.href = url);
@@ -198,15 +230,21 @@ function photos(words: string[]) {
 const SAY: Record<string, () => string> = {
   help: () =>
     'ls              what’s here\ncd projects     go there\ncarve whale     or airpods, belts, chain\nlayout grid     or masonry, contained, justified\nspacing compact or balanced, spacious\nlights          on or off',
-  ls: () => 'projects/  garden/  puzzles/  resume',
+  ls: () => 'projects/  garden/  puzzles/  resume' + (load().open ? '  darkroom/' : ''),
+  sweep: () => carving.sweep!(),
   whoami: () => 'you tell me',
-  play: () => 'nothing here yet. keep looking.',
+  knock: () => (document.documentElement.classList.contains('door') ? 'nobody answers. the light under it flickers.' : 'on what?'),
+  play: () => (load().open ? (load().looked ? 'cd darkroom' : 'ls darkroom') : 'nothing here yet. the floor could use a sweep, though.'),
   sudo: () => 'no.',
   vim: () => 'you’d never leave.',
   clear: () => '',
 };
 function run(words: string[]): string | void {
   const [c, d = ''] = words;
+  if (d === 'darkroom' && load().open) {
+    if (['ls', 'cat'].includes(c)) return look();
+    if (['cd', 'open'].includes(c)) return load().looked ? go('/#darkroom') : 'too dark to tell what you’d be walking into.\ntry ls darkroom first';
+  }
   if (c === 'theme' || c === 'themes') return theme(words.slice(1).join(''));
   if (d === 'themes' && ['ls', 'cd', 'cat', 'open'].includes(c)) return theme('');
   if (c === 'ls' && ['a', 'la', 'al'].includes(d)) return `.themes/  ${SAY.ls()}`;
@@ -238,6 +276,11 @@ document.addEventListener('submit', (e) => {
   if (!form.matches('.sh')) return;
   e.preventDefault();
   const input = form.querySelector('input')!;
+  if (carving.game) {
+    const text = input.value;
+    input.value = '';
+    return carving.game(text);
+  }
   const words = input.value.toLowerCase().split(/[\s=]+/).map((w) => w.replace(/\W/g, '')).filter(Boolean);
   input.value = '';
   if (!words.length) return;
@@ -260,3 +303,44 @@ addEventListener('keydown', (e) => {
 /* no / key to mention on a touch screen */
 if (touch) $('#cmd')?.setAttribute('placeholder', 'type help');
 if (location.hash === '#cmd') $('#cmd')?.focus();
+
+/* "ls darkroom" shows the door where the carving was. Going through it is a separate thing. */
+function look() {
+  if (!$('#stage')) return go('/#look');
+  const dark = load();
+  dark.looked = true;
+  save(dark);
+  door();
+  room().then(({ peek }) => {
+    peek();
+    near($('#fig')!);
+  });
+  return `a door. shut, not locked. there’s a light on under it.\n${touch ? 'tap it' : 'cd darkroom'} to go in`;
+}
+/* the room only loads when somebody finds it */
+async function room() {
+  const [it] = await Promise.all([import('./darkroom'), carving.figure || new Promise((done) => addEventListener('load', done, { once: true }))]);
+  return it;
+}
+async function knock() {
+  if (location.hash === '#look') {
+    history.replaceState(null, '', location.pathname);
+    if (carving.game || !load().open || !$('#stage')) return;
+    $('#cmd-say')!.textContent = look() ?? '';
+    return;
+  }
+  if (location.hash !== '#darkroom') return carving.leave?.();
+  if (carving.game || !$('#stage') || !load().open) return;
+  /* a link straight to the room still stops at the door the first time */
+  if (!load().looked) return void (location.hash = 'look');
+  const { enter } = await room();
+  if (carving.game) return;
+  hide();
+  $('#cmd-say')!.textContent = '';
+  enter(() => {
+    door();
+    $('#cmd-say')!.textContent = 'it’ll keep. cd darkroom to go back.';
+  });
+}
+addEventListener('hashchange', knock);
+knock();

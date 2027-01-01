@@ -1,0 +1,37 @@
+/* The darkroom, which takes over the top of the home page. Always dark, whatever the theme. */
+.hero>div:first-child>*,#cap,#bar,#swept,.sec,footer{transition:opacity .9s}
+html.dim .hero>div:first-child>*,html.dim :is(#cap,#bar,#swept,.sec,footer){opacity:0;pointer-events:none}
+html.dim body{transition:background-color 1s}
+html.dim.dim.dim{--bg:#0e0c09;--ink:#efe8d9;--soft:#a79d89;--line:#38332a;--lift:#1f1c16;--wood:#dfb56b;--code:#98be8d;color-scheme:dark}
+html.dim #stage{cursor:default}
+/* only looking: the door stands in for the carving and the page stays lit */
+html.door #stage{cursor:pointer}html.door :is(#scrub,#fr){visibility:hidden}
+html.door #cap a{color:var(--ink)}
+/* once the page is gone, only the room's own parts are left */
+html.game :is(.hero>div:first-child>:not(.g),#cap,#bar,#swept,.sec,footer){display:none}
+html.game .hero>div:first-child>.g{opacity:1;pointer-events:auto}
+html.game .hero{align-items:start;min-height:100svh}
+#screen{position:absolute;inset:0;--c:var(--wood)}
+#screen .n{color:color-mix(in srgb,var(--ink) 40%,var(--bg))}
+/* newest line sits just above the prompt, older ones drift up and out */
+#log{height:min(42vh,340px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;font-size:21px;line-height:1.4;color:var(--soft);margin-bottom:14px;-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+#log p{margin:10px 0 0;flex:none}#log p:last-child{color:var(--ink)}
+#log .you{font:14px/1.5 "IBM Plex Mono",monospace}
+#acts{margin-top:10px;min-height:300px}
+#acts button{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:42px;padding:7px 0;border:0;text-align:left;touch-action:manipulation;animation:unfold .35s both}
+#acts span{font-size:14px}#acts small{font:19px/1.4 "EB Garamond",Garamond,Georgia,serif;color:var(--soft)}
+#acts button:hover span{color:var(--wood)}
+@keyframes unfold{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:820px){
+#log{height:148px;font-size:19px;margin-bottom:6px}
+#acts{min-height:0}
+}
+@media(max-width:640px){
+html.game .hero>div:first-child>.g{order:0}
+html.game .hero #fig{margin-bottom:8px}
+html.game .hero{align-content:start}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#acts button{display:block;border:1px solid var(--line);padding:7px 11px;min-height:54px}
+#acts small{display:block;font-size:16.5px;line-height:1.2}
+}
+@media(prefers-reduced-motion:reduce){html.dim body,.hero>div:first-child>*,#cap,#bar,#swept,.sec,footer{transition:none}#acts button{animation:none}}

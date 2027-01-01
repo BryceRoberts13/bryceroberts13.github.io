@@ -36,6 +36,7 @@ form label{color:var(--soft)}form label b{color:var(--code);font-weight:400}
 #bar{display:flex;gap:14px;align-items:center;color:var(--soft);margin-top:4px;flex-wrap:wrap}
 #bar input{flex:1 1 120px;accent-color:var(--c,var(--wood));min-height:32px}
 #bar span{font-variant-numeric:tabular-nums}
+#swept{color:var(--soft);margin:6px 0 0}
 .sec{padding-block:clamp(34px,5vw,64px);border-top:1px solid var(--line)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
 dl{margin:0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px 16px}
